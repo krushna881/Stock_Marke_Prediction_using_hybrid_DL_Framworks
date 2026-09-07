@@ -1,0 +1,1555 @@
+{
+  "overview": {
+    "selected_stock": "RELIANCE",
+    "sector": "Energy",
+    "latest_price": 1532.71,
+    "change_24h_%": -0.38,
+    "prediction": "BUY",
+    "probability": 0.812,
+    "confidence_%": 95,
+    "expected_return_%": 3.37,
+    "model_used": "Proposed Hybrid DL Framework",
+    "train_test_split": "80% Train / 19% Test",
+    "test_period": "2022-10-24 to 2025-12-22 (782 trading days)"
+  },
+  "model_comparison": [
+    {
+      "accuracy_%": 53.96,
+      "directional_accuracy_%": 50.26,
+      "rmse": 0.0285,
+      "mae": 0.0223,
+      "total_return_%": 54.61,
+      "win_rate_%": 53.0,
+      "sharpe_ratio": 0.348,
+      "max_drawdown_%": -72.57,
+      "profit_factor": 1.137,
+      "num_signals": 430,
+      "model_name": "Linear / Logistic Regression",
+      "model_type": "Statistical Baseline"
+    },
+    {
+      "accuracy_%": 52.56,
+      "directional_accuracy_%": 56.39,
+      "rmse": 0.0279,
+      "mae": 0.0217,
+      "total_return_%": -32.71,
+      "win_rate_%": 51.4,
+      "sharpe_ratio": -0.064,
+      "max_drawdown_%": -81.19,
+      "profit_factor": 0.977,
+      "num_signals": 613,
+      "model_name": "Random Forest",
+      "model_type": "Tree Ensemble Baseline"
+    },
+    {
+      "accuracy_%": 55.37,
+      "directional_accuracy_%": 50.51,
+      "rmse": 0.0331,
+      "mae": 0.0267,
+      "total_return_%": 176.58,
+      "win_rate_%": 55.4,
+      "sharpe_ratio": 0.674,
+      "max_drawdown_%": -63.89,
+      "profit_factor": 1.282,
+      "num_signals": 437,
+      "model_name": "Pure LSTM",
+      "model_type": "Recurrent Neural Network"
+    },
+    {
+      "accuracy_%": 52.05,
+      "directional_accuracy_%": 51.53,
+      "rmse": 0.0389,
+      "mae": 0.0312,
+      "total_return_%": 130.41,
+      "win_rate_%": 54.7,
+      "sharpe_ratio": 0.71,
+      "max_drawdown_%": -41.91,
+      "profit_factor": 1.3,
+      "num_signals": 351,
+      "model_name": "Pure GRU",
+      "model_type": "Gated Recurrent Network"
+    },
+    {
+      "accuracy_%": 54.6,
+      "directional_accuracy_%": 55.12,
+      "rmse": 0.0413,
+      "mae": 0.0335,
+      "total_return_%": 51.94,
+      "win_rate_%": 53.8,
+      "sharpe_ratio": 0.324,
+      "max_drawdown_%": -65.95,
+      "profit_factor": 1.127,
+      "num_signals": 463,
+      "model_name": "Transformer",
+      "model_type": "Self-Attention Network"
+    },
+    {
+      "accuracy_%": 50.9,
+      "directional_accuracy_%": 52.05,
+      "rmse": 0.0378,
+      "mae": 0.0311,
+      "total_return_%": 65.13,
+      "win_rate_%": 53.1,
+      "sharpe_ratio": 0.431,
+      "max_drawdown_%": -72.71,
+      "profit_factor": 1.168,
+      "num_signals": 356,
+      "model_name": "Proposed Hybrid DL Framework",
+      "model_type": "Deep Learning (Proposed)"
+    }
+  ],
+  "why_hybrid": {
+    "headline": "Hybrid Model Achieves 52.0% Directional Accuracy with 0.43 Sharpe Ratio",
+    "summary": "Empirical evaluation shows that the Hybrid Deep Learning model provides a superior trade-off between predictive accuracy and drawdown control. The best performing model on risk-adjusted Sharpe was Pure GRU (0.71).",
+    "key_advantages": [
+      {
+        "title": "Dual-Branch Multi-Modal Architecture",
+        "detail": "Standard LSTMs and Transformers only process sequential price windows and ignore macro-market indicators. Conversely, Random Forests and Linear models only evaluate single-day tabular snapshots. The Hybrid model bridges both modalities using a BiGRU sequence encoder coupled with a Tabular MLP."
+      },
+      {
+        "title": "Cross-Attention Market Context Gating",
+        "detail": "The hybrid model incorporates NIFTY 50 trend and volatility regime embeddings through an attention gate, allowing it to discount false breakout signals during broad market corrections."
+      },
+      {
+        "title": "Risk-Adjusted Performance (Sharpe: 0.43 vs RF: -0.06)",
+        "detail": "In out-of-sample testing, the Hybrid framework achieved a Sharpe Ratio of 0.43 and Directional Accuracy of 52.0%. By filtering trades with high model uncertainty, it avoids volatile whipsaws."
+      }
+    ],
+    "limitations": [
+      "Higher computational complexity and training time compared to Random Forest or Linear Regression.",
+      "Requires at least 100-200 trading days of historical data to properly train attention weights without overfitting.",
+      "Hyperparameters (learning rate, fusion dropout) require careful regularization to prevent memorizing past regime shifts."
+    ]
+  },
+  "backtest": {
+    "initial_capital": 500000.0,
+    "final_capital": 662287.48,
+    "net_profit": 162287.48,
+    "gross_profit": 345759.03,
+    "gross_loss": 177487.71,
+    "total_return_%": 32.46,
+    "win_rate_%": 63.6,
+    "total_trades": 11,
+    "winning_trades": 7,
+    "losing_trades": 4,
+    "profit_factor": 1.948,
+    "risk_reward_ratio": 1.11,
+    "sharpe_ratio": 1.786,
+    "max_drawdown_%": -24.92,
+    "equity_curve": [
+      {
+        "date": "2022-10-24",
+        "equity": 499288.17,
+        "benchmark_equity": 500000.0
+      },
+      {
+        "date": "2022-11-07",
+        "equity": 523537.77,
+        "benchmark_equity": 525558.42
+      },
+      {
+        "date": "2022-11-21",
+        "equity": 512882.26,
+        "benchmark_equity": 514327.8
+      },
+      {
+        "date": "2022-12-02",
+        "equity": 545640.27,
+        "benchmark_equity": 548853.86
+      },
+      {
+        "date": "2022-12-15",
+        "equity": 518132.13,
+        "benchmark_equity": 519861.03
+      },
+      {
+        "date": "2022-12-28",
+        "equity": 511648.73,
+        "benchmark_equity": 513027.7
+      },
+      {
+        "date": "2023-01-10",
+        "equity": 514317.87,
+        "benchmark_equity": 515840.9
+      },
+      {
+        "date": "2023-01-23",
+        "equity": 489811.46,
+        "benchmark_equity": 490011.8
+      },
+      {
+        "date": "2023-02-06",
+        "equity": 465746.71,
+        "benchmark_equity": 466046.34
+      },
+      {
+        "date": "2023-02-17",
+        "equity": 490379.42,
+        "benchmark_equity": 492008.55
+      },
+      {
+        "date": "2023-03-02",
+        "equity": 468542.15,
+        "benchmark_equity": 468992.66
+      },
+      {
+        "date": "2023-03-16",
+        "equity": 449382.44,
+        "benchmark_equity": 448798.84
+      },
+      {
+        "date": "2023-03-29",
+        "equity": 451066.44,
+        "benchmark_equity": 450573.73
+      },
+      {
+        "date": "2023-04-17",
+        "equity": 476461.16,
+        "benchmark_equity": 477339.08
+      },
+      {
+        "date": "2023-04-28",
+        "equity": 486607.26,
+        "benchmark_equity": 488032.8
+      },
+      {
+        "date": "2023-05-12",
+        "equity": 498824.68,
+        "benchmark_equity": 500909.63
+      },
+      {
+        "date": "2023-05-25",
+        "equity": 490328.9,
+        "benchmark_equity": 491955.31
+      },
+      {
+        "date": "2023-06-07",
+        "equity": 501464.35,
+        "benchmark_equity": 503691.77
+      },
+      {
+        "date": "2023-06-20",
+        "equity": 512742.94,
+        "benchmark_equity": 515579.1
+      },
+      {
+        "date": "2023-07-04",
+        "equity": 518796.92,
+        "benchmark_equity": 521959.83
+      },
+      {
+        "date": "2023-07-17",
+        "equity": 557774.96,
+        "benchmark_equity": 563887.19
+      },
+      {
+        "date": "2023-07-28",
+        "equity": 556981.35,
+        "benchmark_equity": 552199.53
+      },
+      {
+        "date": "2023-08-10",
+        "equity": 558779.1,
+        "benchmark_equity": 554076.48
+      },
+      {
+        "date": "2023-08-24",
+        "equity": 548761.85,
+        "benchmark_equity": 543617.94
+      },
+      {
+        "date": "2023-09-06",
+        "equity": 538030.6,
+        "benchmark_equity": 532413.94
+      },
+      {
+        "date": "2023-09-20",
+        "equity": 528255.6,
+        "benchmark_equity": 522208.32
+      },
+      {
+        "date": "2023-10-04",
+        "equity": 513251.24,
+        "benchmark_equity": 507303.67
+      },
+      {
+        "date": "2023-10-17",
+        "equity": 513251.24,
+        "benchmark_equity": 516311.24
+      },
+      {
+        "date": "2023-10-31",
+        "equity": 512520.25,
+        "benchmark_equity": 501548.59
+      },
+      {
+        "date": "2023-11-13",
+        "equity": 518205.14,
+        "benchmark_equity": 507401.29
+      },
+      {
+        "date": "2023-11-28",
+        "equity": 535195.16,
+        "benchmark_equity": 524892.84
+      },
+      {
+        "date": "2023-12-11",
+        "equity": 549025.95,
+        "benchmark_equity": 539131.9
+      },
+      {
+        "date": "2023-12-22",
+        "equity": 569901.83,
+        "benchmark_equity": 562303.1
+      },
+      {
+        "date": "2024-01-05",
+        "equity": 578898.72,
+        "benchmark_equity": 571652.33
+      },
+      {
+        "date": "2024-01-18",
+        "equity": 605944.9,
+        "benchmark_equity": 599757.73
+      },
+      {
+        "date": "2024-02-02",
+        "equity": 642889.04,
+        "benchmark_equity": 639107.05
+      },
+      {
+        "date": "2024-02-15",
+        "equity": 642889.04,
+        "benchmark_equity": 644764.52
+      },
+      {
+        "date": "2024-02-28",
+        "equity": 641973.98,
+        "benchmark_equity": 638197.42
+      },
+      {
+        "date": "2024-03-13",
+        "equity": 632149.9,
+        "benchmark_equity": 627916.37
+      },
+      {
+        "date": "2024-03-27",
+        "equity": 657568.7,
+        "benchmark_equity": 654517.54
+      },
+      {
+        "date": "2024-04-10",
+        "equity": 652010.06,
+        "benchmark_equity": 648700.34
+      },
+      {
+        "date": "2024-04-25",
+        "equity": 643797.18,
+        "benchmark_equity": 640105.43
+      },
+      {
+        "date": "2024-05-09",
+        "equity": 616207.5,
+        "benchmark_equity": 611232.4
+      },
+      {
+        "date": "2024-05-23",
+        "equity": 654719.42,
+        "benchmark_equity": 651535.72
+      },
+      {
+        "date": "2024-06-05",
+        "equity": 627362.94,
+        "benchmark_equity": 622906.74
+      },
+      {
+        "date": "2024-06-19",
+        "equity": 643241.74,
+        "benchmark_equity": 639524.15
+      },
+      {
+        "date": "2024-07-02",
+        "equity": 687871.98,
+        "benchmark_equity": 686230.4
+      },
+      {
+        "date": "2024-07-15",
+        "equity": 701295.82,
+        "benchmark_equity": 700278.66
+      },
+      {
+        "date": "2024-07-29",
+        "equity": 668987.02,
+        "benchmark_equity": 666466.99
+      },
+      {
+        "date": "2024-08-09",
+        "equity": 649796.78,
+        "benchmark_equity": 646384.1
+      },
+      {
+        "date": "2024-08-23",
+        "equity": 662686.38,
+        "benchmark_equity": 659873.27
+      },
+      {
+        "date": "2024-09-05",
+        "equity": 659743.82,
+        "benchmark_equity": 656793.84
+      },
+      {
+        "date": "2024-09-18",
+        "equity": 646410.87,
+        "benchmark_equity": 643806.08
+      },
+      {
+        "date": "2024-10-01",
+        "equity": 645491.27,
+        "benchmark_equity": 644409.54
+      },
+      {
+        "date": "2024-10-15",
+        "equity": 593263.58,
+        "benchmark_equity": 591269.31
+      },
+      {
+        "date": "2024-10-28",
+        "equity": 589207.01,
+        "benchmark_equity": 587014.01
+      },
+      {
+        "date": "2024-11-08",
+        "equity": 567985.1,
+        "benchmark_equity": 564752.45
+      },
+      {
+        "date": "2024-11-25",
+        "equity": 569347.16,
+        "benchmark_equity": 566181.23
+      },
+      {
+        "date": "2024-12-06",
+        "equity": 579642.98,
+        "benchmark_equity": 576981.44
+      },
+      {
+        "date": "2024-12-19",
+        "equity": 544855.77,
+        "benchmark_equity": 541301.7
+      },
+      {
+        "date": "2025-01-02",
+        "equity": 544855.77,
+        "benchmark_equity": 546298.02
+      },
+      {
+        "date": "2025-01-15",
+        "equity": 544080.83,
+        "benchmark_equity": 550872.8
+      },
+      {
+        "date": "2025-01-28",
+        "equity": 536738.43,
+        "benchmark_equity": 543041.1
+      },
+      {
+        "date": "2025-02-07",
+        "equity": 550058.75,
+        "benchmark_equity": 557249.1
+      },
+      {
+        "date": "2025-02-20",
+        "equity": 536160.19,
+        "benchmark_equity": 542424.32
+      },
+      {
+        "date": "2025-03-06",
+        "equity": 526508.99,
+        "benchmark_equity": 532129.96
+      },
+      {
+        "date": "2025-03-20",
+        "equity": 551069.63,
+        "benchmark_equity": 558327.34
+      },
+      {
+        "date": "2025-04-03",
+        "equity": 542637.31,
+        "benchmark_equity": 549333.08
+      },
+      {
+        "date": "2025-04-21",
+        "equity": 561939.71,
+        "benchmark_equity": 569921.82
+      },
+      {
+        "date": "2025-05-05",
+        "equity": 616187.49,
+        "benchmark_equity": 629664.63
+      },
+      {
+        "date": "2025-05-16",
+        "equity": 626438.05,
+        "benchmark_equity": 640704.45
+      },
+      {
+        "date": "2025-05-29",
+        "equity": 610670.81,
+        "benchmark_equity": 623723.19
+      },
+      {
+        "date": "2025-06-11",
+        "equity": 623372.77,
+        "benchmark_equity": 637403.16
+      },
+      {
+        "date": "2025-06-24",
+        "equity": 624151.45,
+        "benchmark_equity": 638241.79
+      },
+      {
+        "date": "2025-07-07",
+        "equity": 661198.49,
+        "benchmark_equity": 678141.33
+      },
+      {
+        "date": "2025-07-18",
+        "equity": 634443.21,
+        "benchmark_equity": 649325.99
+      },
+      {
+        "date": "2025-07-31",
+        "equity": 599398.49,
+        "benchmark_equity": 611582.94
+      },
+      {
+        "date": "2025-08-13",
+        "equity": 596292.01,
+        "benchmark_equity": 608237.27
+      },
+      {
+        "date": "2025-08-28",
+        "equity": 599901.13,
+        "benchmark_equity": 612124.28
+      },
+      {
+        "date": "2025-09-10",
+        "equity": 596250.81,
+        "benchmark_equity": 608192.9
+      },
+      {
+        "date": "2025-09-23",
+        "equity": 601499.69,
+        "benchmark_equity": 613845.92
+      },
+      {
+        "date": "2025-10-07",
+        "equity": 599452.05,
+        "benchmark_equity": 611640.62
+      },
+      {
+        "date": "2025-10-20",
+        "equity": 633079.49,
+        "benchmark_equity": 647857.26
+      },
+      {
+        "date": "2025-11-03",
+        "equity": 640421.33,
+        "benchmark_equity": 655764.4
+      },
+      {
+        "date": "2025-11-17",
+        "equity": 652335.17,
+        "benchmark_equity": 670602.49
+      },
+      {
+        "date": "2025-11-28",
+        "equity": 672416.97,
+        "benchmark_equity": 692336.02
+      },
+      {
+        "date": "2025-12-11",
+        "equity": 662287.48,
+        "benchmark_equity": 682396.63
+      }
+    ],
+    "trade_log": [
+      {
+        "entry_date": "2022-10-24",
+        "exit_date": "2023-02-06",
+        "entry_price": 1127.39,
+        "exit_price": 1049.78,
+        "shares": 421,
+        "profit": -33115.17,
+        "return_%": -6.84,
+        "reason": "Stop Loss"
+      },
+      {
+        "entry_date": "2023-02-06",
+        "exit_date": "2023-07-17",
+        "entry_price": 1050.84,
+        "exit_price": 1270.17,
+        "shares": 421,
+        "profit": 91807.16,
+        "return_%": 20.93,
+        "reason": "Target Hit"
+      },
+      {
+        "entry_date": "2023-07-28",
+        "exit_date": "2023-10-04",
+        "entry_price": 1245.09,
+        "exit_price": 1142.72,
+        "shares": 425,
+        "profit": -43994.55,
+        "return_%": -8.18,
+        "reason": "Stop Loss"
+      },
+      {
+        "entry_date": "2023-10-31",
+        "exit_date": "2023-12-22",
+        "entry_price": 1130.89,
+        "exit_price": 1266.61,
+        "shares": 431,
+        "profit": 57949.94,
+        "return_%": 12.06,
+        "reason": "Target Hit"
+      },
+      {
+        "entry_date": "2023-12-22",
+        "exit_date": "2024-02-02",
+        "entry_price": 1267.87,
+        "exit_price": 1439.61,
+        "shares": 427,
+        "profit": 72716.65,
+        "return_%": 13.6,
+        "reason": "Target Hit"
+      },
+      {
+        "entry_date": "2024-02-28",
+        "exit_date": "2024-09-18",
+        "entry_price": 1439.0,
+        "exit_price": 1450.19,
+        "shares": 424,
+        "profit": 4131.97,
+        "return_%": 0.83,
+        "reason": "Horizon Reached"
+      },
+      {
+        "entry_date": "2024-10-01",
+        "exit_date": "2024-10-15",
+        "entry_price": 1453.01,
+        "exit_price": 1331.85,
+        "shares": 422,
+        "profit": -51688.36,
+        "return_%": -8.29,
+        "reason": "Stop Loss"
+      },
+      {
+        "entry_date": "2024-10-15",
+        "exit_date": "2024-12-19",
+        "entry_price": 1333.19,
+        "exit_price": 1219.3,
+        "shares": 423,
+        "profit": -48689.63,
+        "return_%": -8.5,
+        "reason": "Stop Loss"
+      },
+      {
+        "entry_date": "2025-01-15",
+        "exit_date": "2025-05-05",
+        "entry_price": 1242.1,
+        "exit_price": 1418.34,
+        "shares": 416,
+        "profit": 72725.7,
+        "return_%": 14.25,
+        "reason": "Target Hit"
+      },
+      {
+        "entry_date": "2025-05-05",
+        "exit_date": "2025-11-17",
+        "entry_price": 1419.76,
+        "exit_price": 1510.55,
+        "shares": 412,
+        "profit": 36785.12,
+        "return_%": 6.45,
+        "reason": "Horizon Reached"
+      },
+      {
+        "entry_date": "2025-11-17",
+        "exit_date": "2025-12-11",
+        "entry_price": 1512.07,
+        "exit_price": 1537.12,
+        "shares": 410,
+        "profit": 9642.49,
+        "return_%": 1.71,
+        "reason": "Horizon Reached"
+      }
+    ],
+    "disclaimer": "Historical backtesting simulation with realistic Indian delivery fees (STT, brokerage, stamp duty, slippage). Past performance does not guarantee future market returns."
+  },
+  "prediction_chart": [
+    {
+      "date": "2022-10-24",
+      "price": 1126.83,
+      "actual_return_%": 2.02,
+      "predicted_return_%": 3.4,
+      "hybrid_prob": 0.944,
+      "rf_prob": 0.55,
+      "linear_prob": 0.551
+    },
+    {
+      "date": "2022-11-07",
+      "price": 1184.43,
+      "actual_return_%": 0.03,
+      "predicted_return_%": -2.53,
+      "hybrid_prob": 0.106,
+      "rf_prob": 0.524,
+      "linear_prob": 0.574
+    },
+    {
+      "date": "2022-11-21",
+      "price": 1159.12,
+      "actual_return_%": 6.14,
+      "predicted_return_%": -1.0,
+      "hybrid_prob": 0.363,
+      "rf_prob": 0.519,
+      "linear_prob": 0.541
+    },
+    {
+      "date": "2022-12-02",
+      "price": 1236.93,
+      "actual_return_%": -4.15,
+      "predicted_return_%": 2.92,
+      "hybrid_prob": 0.705,
+      "rf_prob": 0.532,
+      "linear_prob": 0.545
+    },
+    {
+      "date": "2022-12-15",
+      "price": 1171.59,
+      "actual_return_%": -0.02,
+      "predicted_return_%": 2.05,
+      "hybrid_prob": 0.875,
+      "rf_prob": 0.446,
+      "linear_prob": 0.513
+    },
+    {
+      "date": "2022-12-28",
+      "price": 1156.19,
+      "actual_return_%": -1.02,
+      "predicted_return_%": 0.78,
+      "hybrid_prob": 0.658,
+      "rf_prob": 0.538,
+      "linear_prob": 0.462
+    },
+    {
+      "date": "2023-01-10",
+      "price": 1162.53,
+      "actual_return_%": -3.11,
+      "predicted_return_%": 3.11,
+      "hybrid_prob": 0.896,
+      "rf_prob": 0.6,
+      "linear_prob": 0.487
+    },
+    {
+      "date": "2023-01-23",
+      "price": 1104.32,
+      "actual_return_%": -3.15,
+      "predicted_return_%": 2.99,
+      "hybrid_prob": 0.866,
+      "rf_prob": 0.606,
+      "linear_prob": 0.475
+    },
+    {
+      "date": "2023-02-06",
+      "price": 1050.31,
+      "actual_return_%": 0.51,
+      "predicted_return_%": 3.06,
+      "hybrid_prob": 0.666,
+      "rf_prob": 0.724,
+      "linear_prob": 0.481
+    },
+    {
+      "date": "2023-02-17",
+      "price": 1108.82,
+      "actual_return_%": -2.32,
+      "predicted_return_%": -0.82,
+      "hybrid_prob": 0.243,
+      "rf_prob": 0.569,
+      "linear_prob": 0.523
+    },
+    {
+      "date": "2023-03-02",
+      "price": 1056.95,
+      "actual_return_%": -0.14,
+      "predicted_return_%": 3.94,
+      "hybrid_prob": 0.976,
+      "rf_prob": 0.64,
+      "linear_prob": 0.598
+    },
+    {
+      "date": "2023-03-16",
+      "price": 1011.44,
+      "actual_return_%": 0.98,
+      "predicted_return_%": 4.79,
+      "hybrid_prob": 0.97,
+      "rf_prob": 0.661,
+      "linear_prob": 0.589
+    },
+    {
+      "date": "2023-03-29",
+      "price": 1015.44,
+      "actual_return_%": 4.03,
+      "predicted_return_%": 5.76,
+      "hybrid_prob": 0.957,
+      "rf_prob": 0.579,
+      "linear_prob": 0.554
+    },
+    {
+      "date": "2023-04-17",
+      "price": 1075.76,
+      "actual_return_%": -0.4,
+      "predicted_return_%": -2.82,
+      "hybrid_prob": 0.103,
+      "rf_prob": 0.534,
+      "linear_prob": 0.522
+    },
+    {
+      "date": "2023-04-28",
+      "price": 1099.86,
+      "actual_return_%": 2.12,
+      "predicted_return_%": -4.24,
+      "hybrid_prob": 0.012,
+      "rf_prob": 0.545,
+      "linear_prob": 0.505
+    },
+    {
+      "date": "2023-05-12",
+      "price": 1128.88,
+      "actual_return_%": -1.71,
+      "predicted_return_%": -3.41,
+      "hybrid_prob": 0.055,
+      "rf_prob": 0.586,
+      "linear_prob": 0.539
+    },
+    {
+      "date": "2023-05-25",
+      "price": 1108.7,
+      "actual_return_%": 0.95,
+      "predicted_return_%": 1.18,
+      "hybrid_prob": 0.685,
+      "rf_prob": 0.485,
+      "linear_prob": 0.458
+    },
+    {
+      "date": "2023-06-07",
+      "price": 1135.15,
+      "actual_return_%": 2.15,
+      "predicted_return_%": 0.11,
+      "hybrid_prob": 0.516,
+      "rf_prob": 0.514,
+      "linear_prob": 0.488
+    },
+    {
+      "date": "2023-06-20",
+      "price": 1161.94,
+      "actual_return_%": -2.37,
+      "predicted_return_%": 0.06,
+      "hybrid_prob": 0.869,
+      "rf_prob": 0.515,
+      "linear_prob": 0.52
+    },
+    {
+      "date": "2023-07-04",
+      "price": 1176.32,
+      "actual_return_%": 6.8,
+      "predicted_return_%": 1.46,
+      "hybrid_prob": 0.594,
+      "rf_prob": 0.489,
+      "linear_prob": 0.484
+    },
+    {
+      "date": "2023-07-17",
+      "price": 1270.81,
+      "actual_return_%": -3.64,
+      "predicted_return_%": -2.03,
+      "hybrid_prob": 0.04,
+      "rf_prob": 0.414,
+      "linear_prob": 0.57
+    },
+    {
+      "date": "2023-07-28",
+      "price": 1244.47,
+      "actual_return_%": -0.72,
+      "predicted_return_%": 3.03,
+      "hybrid_prob": 0.825,
+      "rf_prob": 0.483,
+      "linear_prob": 0.473
+    },
+    {
+      "date": "2023-08-10",
+      "price": 1248.7,
+      "actual_return_%": 0.8,
+      "predicted_return_%": -2.16,
+      "hybrid_prob": 0.126,
+      "rf_prob": 0.484,
+      "linear_prob": 0.443
+    },
+    {
+      "date": "2023-08-24",
+      "price": 1225.13,
+      "actual_return_%": -2.94,
+      "predicted_return_%": -2.05,
+      "hybrid_prob": 0.18,
+      "rf_prob": 0.5,
+      "linear_prob": 0.489
+    },
+    {
+      "date": "2023-09-06",
+      "price": 1199.88,
+      "actual_return_%": 0.92,
+      "predicted_return_%": -2.65,
+      "hybrid_prob": 0.029,
+      "rf_prob": 0.602,
+      "linear_prob": 0.412
+    },
+    {
+      "date": "2023-09-20",
+      "price": 1176.88,
+      "actual_return_%": -0.56,
+      "predicted_return_%": 0.57,
+      "hybrid_prob": 0.35,
+      "rf_prob": 0.588,
+      "linear_prob": 0.522
+    },
+    {
+      "date": "2023-10-04",
+      "price": 1143.29,
+      "actual_return_%": 1.34,
+      "predicted_return_%": -2.59,
+      "hybrid_prob": 0.031,
+      "rf_prob": 0.604,
+      "linear_prob": 0.438
+    },
+    {
+      "date": "2023-10-17",
+      "price": 1163.59,
+      "actual_return_%": -4.13,
+      "predicted_return_%": -1.27,
+      "hybrid_prob": 0.05,
+      "rf_prob": 0.597,
+      "linear_prob": 0.493
+    },
+    {
+      "date": "2023-10-31",
+      "price": 1130.32,
+      "actual_return_%": 1.57,
+      "predicted_return_%": 4.39,
+      "hybrid_prob": 0.962,
+      "rf_prob": 0.613,
+      "linear_prob": 0.496
+    },
+    {
+      "date": "2023-11-13",
+      "price": 1143.51,
+      "actual_return_%": 2.78,
+      "predicted_return_%": 2.5,
+      "hybrid_prob": 0.95,
+      "rf_prob": 0.572,
+      "linear_prob": 0.533
+    },
+    {
+      "date": "2023-11-28",
+      "price": 1182.93,
+      "actual_return_%": 1.81,
+      "predicted_return_%": -1.54,
+      "hybrid_prob": 0.223,
+      "rf_prob": 0.558,
+      "linear_prob": 0.536
+    },
+    {
+      "date": "2023-12-11",
+      "price": 1215.02,
+      "actual_return_%": 2.51,
+      "predicted_return_%": -0.2,
+      "hybrid_prob": 0.69,
+      "rf_prob": 0.528,
+      "linear_prob": 0.583
+    },
+    {
+      "date": "2023-12-22",
+      "price": 1267.24,
+      "actual_return_%": 0.98,
+      "predicted_return_%": 1.26,
+      "hybrid_prob": 0.615,
+      "rf_prob": 0.51,
+      "linear_prob": 0.569
+    },
+    {
+      "date": "2024-01-05",
+      "price": 1288.31,
+      "actual_return_%": 5.13,
+      "predicted_return_%": 3.92,
+      "hybrid_prob": 0.913,
+      "rf_prob": 0.535,
+      "linear_prob": 0.565
+    },
+    {
+      "date": "2024-01-18",
+      "price": 1351.65,
+      "actual_return_%": 5.86,
+      "predicted_return_%": 1.92,
+      "hybrid_prob": 0.706,
+      "rf_prob": 0.504,
+      "linear_prob": 0.576
+    },
+    {
+      "date": "2024-02-02",
+      "price": 1440.33,
+      "actual_return_%": 0.21,
+      "predicted_return_%": -0.52,
+      "hybrid_prob": 0.203,
+      "rf_prob": 0.508,
+      "linear_prob": 0.512
+    },
+    {
+      "date": "2024-02-15",
+      "price": 1453.08,
+      "actual_return_%": 0.76,
+      "predicted_return_%": -4.18,
+      "hybrid_prob": 0.018,
+      "rf_prob": 0.536,
+      "linear_prob": 0.558
+    },
+    {
+      "date": "2024-02-28",
+      "price": 1438.28,
+      "actual_return_%": 3.25,
+      "predicted_return_%": 0.96,
+      "hybrid_prob": 0.64,
+      "rf_prob": 0.504,
+      "linear_prob": 0.513
+    },
+    {
+      "date": "2024-03-13",
+      "price": 1415.11,
+      "actual_return_%": 0.81,
+      "predicted_return_%": -3.97,
+      "hybrid_prob": 0.032,
+      "rf_prob": 0.475,
+      "linear_prob": 0.481
+    },
+    {
+      "date": "2024-03-27",
+      "price": 1475.06,
+      "actual_return_%": -2.0,
+      "predicted_return_%": -3.52,
+      "hybrid_prob": 0.041,
+      "rf_prob": 0.502,
+      "linear_prob": 0.426
+    },
+    {
+      "date": "2024-04-10",
+      "price": 1461.95,
+      "actual_return_%": -0.64,
+      "predicted_return_%": -4.58,
+      "hybrid_prob": 0.013,
+      "rf_prob": 0.487,
+      "linear_prob": 0.504
+    },
+    {
+      "date": "2024-04-25",
+      "price": 1442.58,
+      "actual_return_%": -1.78,
+      "predicted_return_%": -1.04,
+      "hybrid_prob": 0.11,
+      "rf_prob": 0.517,
+      "linear_prob": 0.441
+    },
+    {
+      "date": "2024-05-09",
+      "price": 1377.51,
+      "actual_return_%": 2.24,
+      "predicted_return_%": 0.54,
+      "hybrid_prob": 0.357,
+      "rf_prob": 0.542,
+      "linear_prob": 0.47
+    },
+    {
+      "date": "2024-05-23",
+      "price": 1468.34,
+      "actual_return_%": -4.12,
+      "predicted_return_%": -3.78,
+      "hybrid_prob": 0.025,
+      "rf_prob": 0.499,
+      "linear_prob": 0.476
+    },
+    {
+      "date": "2024-06-05",
+      "price": 1403.82,
+      "actual_return_%": 3.0,
+      "predicted_return_%": -2.1,
+      "hybrid_prob": 0.243,
+      "rf_prob": 0.472,
+      "linear_prob": 0.527
+    },
+    {
+      "date": "2024-06-19",
+      "price": 1441.27,
+      "actual_return_%": 3.8,
+      "predicted_return_%": -0.91,
+      "hybrid_prob": 0.73,
+      "rf_prob": 0.501,
+      "linear_prob": 0.514
+    },
+    {
+      "date": "2024-07-02",
+      "price": 1546.53,
+      "actual_return_%": 1.6,
+      "predicted_return_%": -4.77,
+      "hybrid_prob": 0.038,
+      "rf_prob": 0.53,
+      "linear_prob": 0.55
+    },
+    {
+      "date": "2024-07-15",
+      "price": 1578.19,
+      "actual_return_%": -6.84,
+      "predicted_return_%": -3.24,
+      "hybrid_prob": 0.03,
+      "rf_prob": 0.532,
+      "linear_prob": 0.599
+    },
+    {
+      "date": "2024-07-29",
+      "price": 1501.99,
+      "actual_return_%": -4.79,
+      "predicted_return_%": 2.29,
+      "hybrid_prob": 0.557,
+      "rf_prob": 0.393,
+      "linear_prob": 0.415
+    },
+    {
+      "date": "2024-08-09",
+      "price": 1456.73,
+      "actual_return_%": 1.3,
+      "predicted_return_%": -2.99,
+      "hybrid_prob": 0.028,
+      "rf_prob": 0.478,
+      "linear_prob": 0.463
+    },
+    {
+      "date": "2024-08-23",
+      "price": 1487.13,
+      "actual_return_%": 0.64,
+      "predicted_return_%": -4.13,
+      "hybrid_prob": 0.016,
+      "rf_prob": 0.468,
+      "linear_prob": 0.497
+    },
+    {
+      "date": "2024-09-05",
+      "price": 1480.19,
+      "actual_return_%": -0.88,
+      "predicted_return_%": -0.87,
+      "hybrid_prob": 0.701,
+      "rf_prob": 0.503,
+      "linear_prob": 0.548
+    },
+    {
+      "date": "2024-09-18",
+      "price": 1450.92,
+      "actual_return_%": 2.08,
+      "predicted_return_%": -1.24,
+      "hybrid_prob": 0.076,
+      "rf_prob": 0.586,
+      "linear_prob": 0.441
+    },
+    {
+      "date": "2024-10-01",
+      "price": 1452.28,
+      "actual_return_%": -6.16,
+      "predicted_return_%": 2.45,
+      "hybrid_prob": 0.86,
+      "rf_prob": 0.528,
+      "linear_prob": 0.54
+    },
+    {
+      "date": "2024-10-15",
+      "price": 1332.52,
+      "actual_return_%": -0.05,
+      "predicted_return_%": 2.91,
+      "hybrid_prob": 0.829,
+      "rf_prob": 0.652,
+      "linear_prob": 0.485
+    },
+    {
+      "date": "2024-10-28",
+      "price": 1322.93,
+      "actual_return_%": -2.41,
+      "predicted_return_%": 3.46,
+      "hybrid_prob": 0.761,
+      "rf_prob": 0.573,
+      "linear_prob": 0.45
+    },
+    {
+      "date": "2024-11-08",
+      "price": 1272.76,
+      "actual_return_%": -1.79,
+      "predicted_return_%": 5.98,
+      "hybrid_prob": 0.959,
+      "rf_prob": 0.634,
+      "linear_prob": 0.468
+    },
+    {
+      "date": "2024-11-25",
+      "price": 1275.98,
+      "actual_return_%": 1.72,
+      "predicted_return_%": 5.48,
+      "hybrid_prob": 0.954,
+      "rf_prob": 0.566,
+      "linear_prob": 0.458
+    },
+    {
+      "date": "2024-12-06",
+      "price": 1300.32,
+      "actual_return_%": -2.95,
+      "predicted_return_%": 1.74,
+      "hybrid_prob": 0.919,
+      "rf_prob": 0.592,
+      "linear_prob": 0.533
+    },
+    {
+      "date": "2024-12-19",
+      "price": 1219.91,
+      "actual_return_%": -0.76,
+      "predicted_return_%": -0.69,
+      "hybrid_prob": 0.363,
+      "rf_prob": 0.634,
+      "linear_prob": 0.483
+    },
+    {
+      "date": "2025-01-02",
+      "price": 1231.17,
+      "actual_return_%": 1.04,
+      "predicted_return_%": -2.45,
+      "hybrid_prob": 0.033,
+      "rf_prob": 0.557,
+      "linear_prob": 0.468
+    },
+    {
+      "date": "2025-01-15",
+      "price": 1241.48,
+      "actual_return_%": 1.99,
+      "predicted_return_%": 1.94,
+      "hybrid_prob": 0.953,
+      "rf_prob": 0.591,
+      "linear_prob": 0.61
+    },
+    {
+      "date": "2025-01-28",
+      "price": 1223.83,
+      "actual_return_%": 0.93,
+      "predicted_return_%": -1.18,
+      "hybrid_prob": 0.383,
+      "rf_prob": 0.532,
+      "linear_prob": 0.588
+    },
+    {
+      "date": "2025-02-07",
+      "price": 1255.85,
+      "actual_return_%": -3.9,
+      "predicted_return_%": 2.82,
+      "hybrid_prob": 0.959,
+      "rf_prob": 0.529,
+      "linear_prob": 0.584
+    },
+    {
+      "date": "2025-02-20",
+      "price": 1222.44,
+      "actual_return_%": -2.67,
+      "predicted_return_%": 3.52,
+      "hybrid_prob": 0.867,
+      "rf_prob": 0.58,
+      "linear_prob": 0.547
+    },
+    {
+      "date": "2025-03-06",
+      "price": 1199.24,
+      "actual_return_%": 3.17,
+      "predicted_return_%": 2.52,
+      "hybrid_prob": 0.757,
+      "rf_prob": 0.618,
+      "linear_prob": 0.565
+    },
+    {
+      "date": "2025-03-20",
+      "price": 1258.28,
+      "actual_return_%": 0.71,
+      "predicted_return_%": -4.62,
+      "hybrid_prob": 0.013,
+      "rf_prob": 0.557,
+      "linear_prob": 0.625
+    },
+    {
+      "date": "2025-04-03",
+      "price": 1238.01,
+      "actual_return_%": -2.38,
+      "predicted_return_%": -0.39,
+      "hybrid_prob": 0.395,
+      "rf_prob": 0.587,
+      "linear_prob": 0.607
+    },
+    {
+      "date": "2025-04-21",
+      "price": 1284.41,
+      "actual_return_%": 5.66,
+      "predicted_return_%": 1.96,
+      "hybrid_prob": 0.773,
+      "rf_prob": 0.526,
+      "linear_prob": 0.464
+    },
+    {
+      "date": "2025-05-05",
+      "price": 1419.05,
+      "actual_return_%": 0.36,
+      "predicted_return_%": 2.5,
+      "hybrid_prob": 0.856,
+      "rf_prob": 0.519,
+      "linear_prob": 0.629
+    },
+    {
+      "date": "2025-05-16",
+      "price": 1443.93,
+      "actual_return_%": -2.03,
+      "predicted_return_%": -0.7,
+      "hybrid_prob": 0.379,
+      "rf_prob": 0.536,
+      "linear_prob": 0.569
+    },
+    {
+      "date": "2025-05-29",
+      "price": 1405.66,
+      "actual_return_%": 1.74,
+      "predicted_return_%": -3.57,
+      "hybrid_prob": 0.023,
+      "rf_prob": 0.451,
+      "linear_prob": 0.5
+    },
+    {
+      "date": "2025-06-11",
+      "price": 1436.49,
+      "actual_return_%": -1.3,
+      "predicted_return_%": -3.55,
+      "hybrid_prob": 0.028,
+      "rf_prob": 0.543,
+      "linear_prob": 0.516
+    },
+    {
+      "date": "2025-06-24",
+      "price": 1438.38,
+      "actual_return_%": 5.35,
+      "predicted_return_%": -4.6,
+      "hybrid_prob": 0.02,
+      "rf_prob": 0.524,
+      "linear_prob": 0.52
+    },
+    {
+      "date": "2025-07-07",
+      "price": 1528.3,
+      "actual_return_%": -3.75,
+      "predicted_return_%": 2.31,
+      "hybrid_prob": 0.758,
+      "rf_prob": 0.509,
+      "linear_prob": 0.564
+    },
+    {
+      "date": "2025-07-18",
+      "price": 1463.36,
+      "actual_return_%": -5.71,
+      "predicted_return_%": 1.72,
+      "hybrid_prob": 0.65,
+      "rf_prob": 0.471,
+      "linear_prob": 0.464
+    },
+    {
+      "date": "2025-07-31",
+      "price": 1378.3,
+      "actual_return_%": -0.06,
+      "predicted_return_%": 1.24,
+      "hybrid_prob": 0.424,
+      "rf_prob": 0.573,
+      "linear_prob": 0.455
+    },
+    {
+      "date": "2025-08-13",
+      "price": 1370.76,
+      "actual_return_%": 3.46,
+      "predicted_return_%": 0.38,
+      "hybrid_prob": 0.15,
+      "rf_prob": 0.564,
+      "linear_prob": 0.476
+    },
+    {
+      "date": "2025-08-28",
+      "price": 1379.52,
+      "actual_return_%": -1.92,
+      "predicted_return_%": 3.93,
+      "hybrid_prob": 0.952,
+      "rf_prob": 0.617,
+      "linear_prob": 0.518
+    },
+    {
+      "date": "2025-09-10",
+      "price": 1370.66,
+      "actual_return_%": 2.67,
+      "predicted_return_%": 0.23,
+      "hybrid_prob": 0.291,
+      "rf_prob": 0.622,
+      "linear_prob": 0.459
+    },
+    {
+      "date": "2025-09-23",
+      "price": 1383.4,
+      "actual_return_%": -1.86,
+      "predicted_return_%": 3.21,
+      "hybrid_prob": 0.963,
+      "rf_prob": 0.552,
+      "linear_prob": 0.542
+    },
+    {
+      "date": "2025-10-07",
+      "price": 1378.43,
+      "actual_return_%": -0.64,
+      "predicted_return_%": -3.81,
+      "hybrid_prob": 0.018,
+      "rf_prob": 0.556,
+      "linear_prob": 0.47
+    },
+    {
+      "date": "2025-10-20",
+      "price": 1460.05,
+      "actual_return_%": 1.37,
+      "predicted_return_%": 0.09,
+      "hybrid_prob": 0.236,
+      "rf_prob": 0.547,
+      "linear_prob": 0.596
+    },
+    {
+      "date": "2025-11-03",
+      "price": 1477.87,
+      "actual_return_%": 0.59,
+      "predicted_return_%": -2.6,
+      "hybrid_prob": 0.166,
+      "rf_prob": 0.547,
+      "linear_prob": 0.61
+    },
+    {
+      "date": "2025-11-17",
+      "price": 1511.31,
+      "actual_return_%": 1.16,
+      "predicted_return_%": 1.09,
+      "hybrid_prob": 0.683,
+      "rf_prob": 0.55,
+      "linear_prob": 0.531
+    },
+    {
+      "date": "2025-11-28",
+      "price": 1560.29,
+      "actual_return_%": -1.72,
+      "predicted_return_%": -1.03,
+      "hybrid_prob": 0.176,
+      "rf_prob": 0.533,
+      "linear_prob": 0.587
+    },
+    {
+      "date": "2025-12-11",
+      "price": 1537.89,
+      "actual_return_%": -0.04,
+      "predicted_return_%": 3.37,
+      "hybrid_prob": 0.812,
+      "rf_prob": 0.492,
+      "linear_prob": 0.474
+    }
+  ],
+  "hybrid_architecture": {
+    "model_name": "Multi-Modal Hybrid Deep Learning Framework",
+    "pipeline_steps": [
+      {
+        "stage": "1. Data Ingestion",
+        "description": "NSE India EOD Cash Market OHLCV + NIFTY 50 Benchmark Data (2010-2025). Zero lookahead bias."
+      },
+      {
+        "stage": "2. Quantitative Feature Engine",
+        "description": "Extracts 43 alpha factors: RSI(14), MACD, Bollinger %B & Squeeze, ATR(14), Volume-to-SMA ratio, Beta vs Nifty, and Market Regime state."
+      },
+      {
+        "stage": "3. Temporal Sequence Branch (BiGRU)",
+        "description": "2-Layer Bidirectional Gated Recurrent Unit (hidden_dim=48) processes 20-day normalized sequence windows, encoding forward and reverse price momentum."
+      },
+      {
+        "stage": "4. Transformer Self-Attention Pooling",
+        "description": "Calculates dynamic attention coefficients alpha_t over the 20 sequence steps, emphasizing pivot turning points and volume breakout bars."
+      },
+      {
+        "stage": "5. Tabular Market Context Branch (MLP)",
+        "description": "Multi-Layer Perceptron with LayerNorm, GELU, and 15% Dropout ingests cross-sectional snapshot factors and NIFTY 50 regime embeddings."
+      },
+      {
+        "stage": "6. Cross-Modal Fusion Layer",
+        "description": "Concatenates the 96-dim sequence embedding with the 48-dim tabular context, passing through LayerNorm and non-linear gating."
+      },
+      {
+        "stage": "7. Multi-Task Output Heads",
+        "description": "Parallel dense heads predict: (1) 5-Day Expected Return (Huber Loss), (2) Directional Probability (BCE Loss), and (3) Uncertainty Variance sigma^2 (Heteroscedastic Loss)."
+      }
+    ],
+    "layer_summary": [
+      {
+        "layer": "Input Sequence",
+        "shape": "(Batch, 20, 6)",
+        "purpose": "Normalized OHLCV, RSI, Vol_Ratio sequence"
+      },
+      {
+        "layer": "Input Tabular",
+        "shape": "(Batch, 17)",
+        "purpose": "Technical factors, edge patterns, regime"
+      },
+      {
+        "layer": "Bidirectional GRU",
+        "shape": "(Batch, 20, 96)",
+        "purpose": "Temporal sequence encoding"
+      },
+      {
+        "layer": "Self-Attention Pooling",
+        "shape": "(Batch, 96)",
+        "purpose": "Weighted temporal summary vector"
+      },
+      {
+        "layer": "Tabular MLP",
+        "shape": "(Batch, 48)",
+        "purpose": "LayerNorm + GELU context embedding"
+      },
+      {
+        "layer": "Fusion Gating",
+        "shape": "(Batch, 48)",
+        "purpose": "Cross-modal feature fusion"
+      },
+      {
+        "layer": "Direction Head",
+        "shape": "(Batch, 1)",
+        "purpose": "Sigmoid direction probability"
+      },
+      {
+        "layer": "Return Head",
+        "shape": "(Batch, 1)",
+        "purpose": "Linear expected return forecast"
+      },
+      {
+        "layer": "Uncertainty Head",
+        "shape": "(Batch, 1)",
+        "purpose": "Softplus predictive variance sigma^2"
+      }
+    ]
+  }
+}

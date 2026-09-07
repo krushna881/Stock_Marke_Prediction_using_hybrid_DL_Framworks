@@ -1,0 +1,36 @@
+accuracy_%,directional_accuracy_%,rmse,mae,total_return_%,win_rate_%,sharpe_ratio,max_drawdown_%,profit_factor,num_signals,model_name,model_type,model_group,composite_score,symbol
+51.9,50.0,0.0393,0.031,40.8,59.5,2.37,5.9,2.44,37,LSTM + Transformer,Hybrid Recurrent Self-Attention,Hybrid Combination,79.7,RELIANCE
+50.4,48.3,0.0409,0.0328,20.8,57.4,0.79,13.9,1.35,68,Transformer,Self-Attention Network,Individual,72.3,RELIANCE
+53.7,49.9,0.0332,0.0264,12.8,56.6,0.45,17.3,1.17,83,Multi-Input Hybrid,Hybrid BiGRU-Attention Fusion,Hybrid Combination,64.8,RELIANCE
+56.0,55.5,0.042,0.0332,3.1,47.7,0.15,30.8,1.05,155,GRU + Transformer,Hybrid Gated Self-Attention,Hybrid Combination,47.9,RELIANCE
+51.7,53.1,0.0315,0.025,0.6,52.5,0.11,22.6,1.04,101,GRU,Gated Recurrent Network,Individual,47.2,RELIANCE
+52.3,49.5,0.0296,0.023,1.6,55.7,0.14,32.7,1.05,131,CNN + LSTM,Convolutional Recurrent Network,Hybrid Combination,45.3,RELIANCE
+49.2,49.2,0.0397,0.0318,-3.4,47.2,0.01,24.3,1.0,89,LSTM,Recurrent Neural Network,Individual,38.9,RELIANCE
+54.1,55.9,0.0344,0.0267,6.3,45.8,0.28,25.6,1.11,83,CNN + LSTM,Convolutional Recurrent Network,Hybrid Combination,55.1,TCS
+54.2,51.2,0.0401,0.0317,6.6,46.8,0.25,28.0,1.09,109,GRU,Gated Recurrent Network,Individual,53.0,TCS
+54.1,50.1,0.0354,0.0281,5.8,50.4,0.22,31.4,1.08,117,Transformer,Self-Attention Network,Individual,50.9,TCS
+51.8,56.5,0.0347,0.0278,3.9,46.2,0.21,32.2,1.08,91,LSTM + Transformer,Hybrid Recurrent Self-Attention,Hybrid Combination,49.5,TCS
+52.2,49.6,0.0768,0.0649,-2.4,42.5,0.05,33.7,1.02,113,GRU + Transformer,Hybrid Gated Self-Attention,Hybrid Combination,37.4,TCS
+51.7,51.2,0.0367,0.0286,-11.7,44.9,-0.16,37.7,0.95,118,Multi-Input Hybrid,Hybrid BiGRU-Attention Fusion,Hybrid Combination,26.3,TCS
+51.2,48.8,0.0329,0.026,-15.4,44.3,-0.28,36.3,0.91,106,LSTM,Recurrent Neural Network,Individual,23.2,TCS
+48.7,52.9,0.0303,0.0227,4.5,49.1,0.2,21.3,1.08,114,LSTM,Recurrent Neural Network,Individual,52.7,HDFCBANK
+54.2,46.4,0.0399,0.0307,6.4,51.0,0.26,31.3,1.11,102,Transformer,Self-Attention Network,Individual,51.5,HDFCBANK
+47.2,49.1,0.0383,0.0298,-3.0,55.2,-0.02,25.9,0.99,67,Multi-Input Hybrid,Hybrid BiGRU-Attention Fusion,Hybrid Combination,39.4,HDFCBANK
+49.1,48.2,0.0331,0.0248,-3.2,50.4,0.04,26.4,1.02,127,CNN + LSTM,Convolutional Recurrent Network,Hybrid Combination,39.3,HDFCBANK
+45.8,46.4,0.0403,0.0317,-9.6,48.6,-0.16,25.5,0.94,107,GRU,Gated Recurrent Network,Individual,28.4,HDFCBANK
+45.7,50.3,0.0305,0.0233,-16.2,47.9,-0.64,29.2,0.78,71,LSTM + Transformer,Hybrid Recurrent Self-Attention,Hybrid Combination,21.0,HDFCBANK
+45.4,40.5,0.0676,0.0574,-27.6,50.9,-1.21,31.0,0.59,57,GRU + Transformer,Hybrid Gated Self-Attention,Hybrid Combination,18.5,HDFCBANK
+52.9,55.2,0.0346,0.0266,39.1,57.1,1.19,11.0,1.58,84,Multi-Input Hybrid,Hybrid BiGRU-Attention Fusion,Hybrid Combination,79.1,ITC
+46.7,50.4,0.0347,0.027,10.9,50.0,0.7,13.7,1.32,48,LSTM,Recurrent Neural Network,Individual,70.0,ITC
+49.5,49.7,0.0366,0.0283,7.1,54.3,0.67,5.5,1.26,35,CNN + LSTM,Convolutional Recurrent Network,Hybrid Combination,69.4,ITC
+51.3,47.7,0.0507,0.0415,5.8,49.5,0.26,14.2,1.1,95,GRU,Gated Recurrent Network,Individual,56.1,ITC
+50.5,50.3,0.0319,0.025,-0.5,47.1,0.07,29.8,1.03,119,Transformer,Self-Attention Network,Individual,41.6,ITC
+52.8,48.1,0.0611,0.0522,-1.6,50.4,0.04,24.3,1.02,141,LSTM + Transformer,Hybrid Recurrent Self-Attention,Hybrid Combination,41.5,ITC
+52.3,48.7,0.0265,0.0209,-2.8,49.3,0.02,26.5,1.01,144,GRU + Transformer,Hybrid Gated Self-Attention,Hybrid Combination,39.2,ITC
+45.3,51.5,0.0321,0.0257,22.7,59.2,1.34,7.7,1.59,49,GRU,Gated Recurrent Network,Individual,79.4,SUNPHARMA
+45.7,45.1,0.0535,0.0454,22.8,58.1,2.32,5.2,2.19,31,Transformer,Self-Attention Network,Individual,78.4,SUNPHARMA
+52.6,50.8,0.0329,0.0262,33.9,53.7,1.02,15.5,1.45,95,LSTM,Recurrent Neural Network,Individual,76.1,SUNPHARMA
+48.1,50.3,0.0364,0.0288,18.8,57.3,0.8,10.2,1.32,75,Multi-Input Hybrid,Hybrid BiGRU-Attention Fusion,Hybrid Combination,74.1,SUNPHARMA
+49.7,48.8,0.0426,0.0337,32.7,52.4,0.91,15.0,1.42,103,CNN + LSTM,Convolutional Recurrent Network,Hybrid Combination,73.8,SUNPHARMA
+43.1,45.9,0.0496,0.0411,3.6,50.0,0.29,11.6,1.11,52,GRU + Transformer,Hybrid Gated Self-Attention,Hybrid Combination,54.9,SUNPHARMA
+41.3,51.9,0.0309,0.0247,-3.7,52.6,-0.74,9.7,0.78,19,LSTM + Transformer,Hybrid Recurrent Self-Attention,Hybrid Combination,34.3,SUNPHARMA

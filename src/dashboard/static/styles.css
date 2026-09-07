@@ -1,0 +1,236 @@
+/* ==========================================================================
+   QuantDesk / StockPred Terminal — Institutional Dark Theme Stylesheet
+   Inspired by TradingView, Zerodha Kite, and Bloomberg Terminal UI
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --tv-bg-base: #131722;
+    --tv-bg-panel: #1e222d;
+    --tv-bg-header: #181b27;
+    --tv-bg-hover: #242936;
+    --tv-border: #2a2e39;
+    --tv-border-subtle: #222631;
+    --tv-text-primary: #d1d4dc;
+    --tv-text-secondary: #787b86;
+    --tv-text-muted: #5d606b;
+    --tv-blue: #2962ff;
+    --tv-blue-hover: #1e53e5;
+    --tv-green: #089981;
+    --tv-green-bg: rgba(8, 153, 129, 0.12);
+    --tv-red: #f23645;
+    --tv-red-bg: rgba(242, 54, 69, 0.12);
+    --tv-amber: #ff9800;
+    --tv-amber-bg: rgba(255, 152, 0, 0.12);
+}
+
+body {
+    background-color: var(--tv-bg-base);
+    color: var(--tv-text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-feature-settings: "tnum" 1;
+}
+
+/* Institutional Card Styling */
+.card {
+    background-color: var(--tv-bg-panel);
+    border: 1px solid var(--tv-border);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: border-color 0.12s ease;
+}
+
+.card:hover {
+    border-color: #363a45;
+}
+
+/* Navigation Tabs (Flat, Underlined Trading Terminal Style) */
+.tab-btn {
+    color: var(--tv-text-secondary);
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    padding: 10px 16px;
+    background: transparent;
+    transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.tab-btn:hover {
+    color: #f0f3fa;
+}
+
+.tab-btn.active {
+    color: #ffffff;
+    border-bottom-color: var(--tv-blue);
+    background: rgba(41, 98, 255, 0.04);
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+    animation: tvFadeIn 0.15s ease-out;
+}
+
+@keyframes tvFadeIn {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Authentic Financial Badges */
+.badge-green {
+    background-color: var(--tv-green-bg);
+    color: var(--tv-green);
+    border: 1px solid rgba(8, 153, 129, 0.25);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+}
+
+.badge-red {
+    background-color: var(--tv-red-bg);
+    color: var(--tv-red);
+    border: 1px solid rgba(242, 54, 69, 0.25);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+}
+
+.badge-yellow {
+    background-color: var(--tv-amber-bg);
+    color: var(--tv-amber);
+    border: 1px solid rgba(255, 152, 0, 0.25);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+}
+
+.badge-blue {
+    background-color: rgba(41, 98, 255, 0.12);
+    color: #2962ff;
+    border: 1px solid rgba(41, 98, 255, 0.25);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+}
+
+.badge-amber {
+    background-color: rgba(255, 152, 0, 0.12);
+    color: #ff9800;
+    border: 1px solid rgba(255, 152, 0, 0.25);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+}
+
+/* Professional Input Controls */
+select, input[type="text"], input[type="number"] {
+    background-color: #131722 !important;
+    border: 1px solid var(--tv-border) !important;
+    color: #d1d4dc !important;
+    border-radius: 4px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    transition: border-color 0.15s ease;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    outline: none !important;
+}
+
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23787b86'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 14px 14px !important;
+    padding-right: 28px !important;
+}
+
+select option {
+    background-color: #1e222d !important;
+    color: #d1d4dc !important;
+    padding: 6px 10px !important;
+}
+
+select:focus, input:focus {
+    border-color: var(--tv-blue) !important;
+    box-shadow: 0 0 0 1px var(--tv-blue) !important;
+    outline: none !important;
+}
+
+/* Table Design */
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background-color: #181b27;
+    color: var(--tv-text-secondary);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--tv-border);
+    padding: 8px 12px;
+}
+
+td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--tv-border-subtle);
+    font-size: 12px;
+}
+
+tr:hover td {
+    background-color: var(--tv-bg-hover);
+}
+
+/* Custom Financial Scrollbars */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: var(--tv-bg-base);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--tv-border);
+    border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #434651;
+}
+
+/* Ticker Pill Tag */
+.ticker-tag {
+    background: #242936;
+    color: #b2b5be;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Number formats */
+.pos-val {
+    color: var(--tv-green);
+}
+.neg-val {
+    color: var(--tv-red);
+}

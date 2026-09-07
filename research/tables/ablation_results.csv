@@ -1,0 +1,16 @@
+accuracy_%,directional_accuracy_%,rmse,mae,total_return_%,win_rate_%,sharpe_ratio,max_drawdown_%,profit_factor,num_signals,experiment_id,experiment_name,features_used,architecture,delta_acc_%,delta_sharpe,symbol
+51.0,48.8,0.0287,0.0224,-4.5,50.5,0.0,24.1,1.0,111,EXP-1,Basic Market Features (OHLCV),Price Returns & Volume Ratio,Pure LSTM,0.0,0.0,RELIANCE
+48.3,49.7,0.0289,0.0226,-9.3,48.8,-0.22,23.4,0.93,86,EXP-2,Market + Technical Features,OHLCV + RSI + MACD + Bollinger Bands + EMAs,Pure LSTM,0.9,-0.22,RELIANCE
+50.6,52.8,0.0286,0.0222,-13.4,51.9,-0.21,30.4,0.93,106,EXP-3,Market + News Sentiment,OHLCV + Financial NLP Lexicon Polarity & Trend,Pure LSTM,4.0,-0.21,RELIANCE
+56.3,54.6,0.0382,0.0301,3.7,53.3,0.18,26.5,1.07,120,EXP-4,Hybrid Model (Technical Only),OHLCV Sequences + Technical Factors (No News),BiGRU-Attention + MLP Fusion,5.8,0.18,RELIANCE
+52.3,50.1,0.0384,0.0304,6.0,50.6,0.27,22.7,1.1,85,EXP-5,Full Hybrid System,OHLCV + Technicals + News Sentiment + Regime Context,Full Multi-Modal Hybrid Architecture,1.3,0.27,RELIANCE
+49.4,50.3,0.0322,0.0255,-18.8,42.7,-0.23,43.3,0.92,150,EXP-1,Basic Market Features (OHLCV),Price Returns & Volume Ratio,Pure LSTM,0.0,0.0,TCS
+52.0,49.6,0.0357,0.0284,-0.9,45.0,0.08,27.0,1.03,100,EXP-2,Market + Technical Features,OHLCV + RSI + MACD + Bollinger Bands + EMAs,Pure LSTM,-0.7,0.31,TCS
+54.9,48.5,0.0315,0.0247,7.8,47.1,0.32,30.9,1.12,85,EXP-3,Market + News Sentiment,OHLCV + Financial NLP Lexicon Polarity & Trend,Pure LSTM,-1.8,0.55,TCS
+54.6,50.8,0.036,0.0282,7.7,53.3,0.3,26.5,1.12,92,EXP-4,Hybrid Model (Technical Only),OHLCV Sequences + Technical Factors (No News),BiGRU-Attention + MLP Fusion,0.5,0.53,TCS
+54.3,53.1,0.0346,0.0267,12.8,49.6,0.36,33.5,1.14,117,EXP-5,Full Hybrid System,OHLCV + Technicals + News Sentiment + Regime Context,Full Multi-Modal Hybrid Architecture,2.8,0.59,TCS
+56.6,50.4,0.028,0.0206,26.4,55.4,0.54,17.8,1.23,148,EXP-1,Basic Market Features (OHLCV),Price Returns & Volume Ratio,Pure LSTM,0.0,0.0,HDFCBANK
+48.6,52.4,0.0336,0.0248,-20.6,46.1,-0.44,28.9,0.85,115,EXP-2,Market + Technical Features,OHLCV + RSI + MACD + Bollinger Bands + EMAs,Pure LSTM,2.0,-0.98,HDFCBANK
+51.9,52.9,0.0329,0.0249,-2.5,52.3,0.06,20.9,1.02,132,EXP-3,Market + News Sentiment,OHLCV + Financial NLP Lexicon Polarity & Trend,Pure LSTM,2.5,-0.48,HDFCBANK
+49.1,55.0,0.0315,0.024,28.4,52.3,0.85,19.1,1.38,88,EXP-4,Hybrid Model (Technical Only),OHLCV Sequences + Technical Factors (No News),BiGRU-Attention + MLP Fusion,4.6,0.31,HDFCBANK
+53.5,55.6,0.0278,0.0209,3.4,53.5,0.18,16.0,1.07,101,EXP-5,Full Hybrid System,OHLCV + Technicals + News Sentiment + Regime Context,Full Multi-Modal Hybrid Architecture,5.2,-0.36,HDFCBANK

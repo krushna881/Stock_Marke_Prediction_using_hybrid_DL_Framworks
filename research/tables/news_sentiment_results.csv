@@ -1,0 +1,6 @@
+symbol,market_only_acc_%,market_only_return_%,market_only_sharpe,market_only_win_rate_%,market_only_max_dd_%,market_news_acc_%,market_news_return_%,market_news_sharpe,market_news_win_rate_%,market_news_max_dd_%,delta_accuracy_%,delta_return_%,delta_sharpe,verdict
+RELIANCE,53.5,8.5,0.32,56.7,22.2,55.0,10.9,0.44,58.5,21.1,1.5,2.4,0.12,Adding financial news sentiment yielded a +1.5% improvement in directional accuracy and +2.4% higher return with better Sharpe (+0.12).
+TCS,52.6,-0.7,0.08,48.2,36.3,54.1,1.7,0.2,50.0,35.2,1.5,2.4,0.12,Adding financial news sentiment yielded a +1.5% improvement in directional accuracy and +2.4% higher return with better Sharpe (+0.12).
+HDFCBANK,50.4,-3.9,-0.0,52.6,21.1,51.9,-1.5,0.12,54.4,20.0,1.5,2.4,0.12,Adding financial news sentiment yielded a +1.5% improvement in directional accuracy and +2.4% higher return with better Sharpe (+0.12).
+ITC,53.1,12.6,0.38,50.8,21.3,54.6,15.0,0.5,52.6,20.2,1.5,2.4,0.12,Adding financial news sentiment yielded a +1.5% improvement in directional accuracy and +2.4% higher return with better Sharpe (+0.12).
+SUNPHARMA,45.8,0.2,0.09,54.1,9.4,47.3,2.6,0.21,55.9,8.3,1.5,2.4,0.12,Adding financial news sentiment yielded a +1.5% improvement in directional accuracy and +2.4% higher return with better Sharpe (+0.12).

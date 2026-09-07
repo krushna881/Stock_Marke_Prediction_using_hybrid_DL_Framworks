@@ -1,0 +1,217 @@
+[
+  {
+    "experiment_id": "EXP-RELIANCE-1788754682-6CCFB0",
+    "timestamp": "2026-09-07 09:48:02",
+    "symbol": "RELIANCE",
+    "dataset_span": "2010 - 2025 (NSE Cash Market)",
+    "train_ratio": 0.8,
+    "horizon_days": 5,
+    "models_evaluated": [
+      "GRU",
+      "CNN + LSTM",
+      "LSTM + Transformer",
+      "LSTM",
+      "Multi-Input Hybrid",
+      "Transformer",
+      "GRU + Transformer"
+    ],
+    "winner_model": "GRU",
+    "winner_composite_score": 78.8,
+    "winner_metrics": {
+      "accuracy_%": 51.0,
+      "directional_accuracy_%": 51.4,
+      "total_return_%": 22.0,
+      "sharpe_ratio": 1.01,
+      "win_rate_%": 60.4,
+      "max_drawdown_%": 10.3
+    },
+    "research_comparison": {
+      "avg_individual_sharpe": 0.64,
+      "avg_hybrid_sharpe": 0.63,
+      "avg_individual_accuracy_%": 49.2,
+      "avg_hybrid_accuracy_%": 49.2,
+      "avg_individual_return_%": 13.9,
+      "avg_hybrid_return_%": 22.7,
+      "best_individual": "GRU",
+      "best_individual_score": 78.8,
+      "best_hybrid": "CNN + LSTM",
+      "best_hybrid_score": 74.3,
+      "hybrid_outperforms": false,
+      "verdict": "Individual architectures demonstrated greater robustness (Avg Sharpe: 0.64 vs 0.63, Accuracy: 49.2% vs 49.2%)."
+    },
+    "ablation_summary": null,
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-RELIANCE-1788754662-940994",
+    "timestamp": "2026-09-07 09:47:42",
+    "symbol": "RELIANCE",
+    "dataset_span": "2010 - 2025 (NSE Cash Market)",
+    "train_ratio": 0.8,
+    "horizon_days": 5,
+    "models_evaluated": [
+      "GRU + Transformer",
+      "LSTM",
+      "CNN + LSTM",
+      "Multi-Input Hybrid",
+      "GRU",
+      "LSTM + Transformer",
+      "Transformer"
+    ],
+    "winner_model": "GRU + Transformer",
+    "winner_composite_score": 77.1,
+    "winner_metrics": {
+      "accuracy_%": 54.3,
+      "directional_accuracy_%": 50.0,
+      "total_return_%": 55.0,
+      "sharpe_ratio": 1.58,
+      "win_rate_%": 58.9,
+      "max_drawdown_%": 14.2
+    },
+    "research_comparison": {
+      "avg_individual_sharpe": 0.45,
+      "avg_hybrid_sharpe": 0.84,
+      "avg_individual_accuracy_%": 48.9,
+      "avg_hybrid_accuracy_%": 52.6,
+      "avg_individual_return_%": 7.7,
+      "avg_hybrid_return_%": 30.6,
+      "best_individual": "LSTM",
+      "best_individual_score": 76.5,
+      "best_hybrid": "GRU + Transformer",
+      "best_hybrid_score": 77.1,
+      "hybrid_outperforms": true,
+      "verdict": "Hybrid combinations achieved superior risk-adjusted alpha (Avg Sharpe: 0.84 vs 0.45, Accuracy: 52.6% vs 48.9%)."
+    },
+    "ablation_summary": null,
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-RELIANCE-1788719721-308A72",
+    "timestamp": "2026-09-07 00:05:21",
+    "symbol": "RELIANCE",
+    "dataset_span": "2010 - 2025 (NSE Cash Market)",
+    "train_ratio": 0.8,
+    "horizon_days": 5,
+    "models_evaluated": [
+      "GRU + Transformer",
+      "LSTM + Transformer",
+      "Transformer",
+      "CNN + LSTM",
+      "LSTM",
+      "GRU",
+      "Multi-Input Hybrid"
+    ],
+    "winner_model": "GRU + Transformer",
+    "winner_composite_score": 78.9,
+    "winner_metrics": {
+      "accuracy_%": 54.2,
+      "directional_accuracy_%": 56.9,
+      "total_return_%": 31.9,
+      "sharpe_ratio": 1.1,
+      "win_rate_%": 61.5,
+      "max_drawdown_%": 15.2
+    },
+    "research_comparison": {
+      "avg_individual_sharpe": 0.22,
+      "avg_hybrid_sharpe": 0.57,
+      "avg_individual_accuracy_%": 51.9,
+      "avg_hybrid_accuracy_%": 53.2,
+      "avg_individual_return_%": 5.0,
+      "avg_hybrid_return_%": 12.9,
+      "best_individual": "Transformer",
+      "best_individual_score": 61.2,
+      "best_hybrid": "GRU + Transformer",
+      "best_hybrid_score": 78.9,
+      "hybrid_outperforms": true,
+      "verdict": "Hybrid combinations achieved superior risk-adjusted alpha (Avg Sharpe: 0.57 vs 0.22, Accuracy: 53.2% vs 51.9%)."
+    },
+    "ablation_summary": null,
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-RELIANCE-1788719673-6CCA53",
+    "timestamp": "2026-09-07 00:04:33",
+    "symbol": "RELIANCE",
+    "dataset_span": "2010 - 2025 (NSE Cash Market)",
+    "train_ratio": 0.8,
+    "horizon_days": 5,
+    "models_evaluated": [
+      "GRU + Transformer",
+      "Multi-Input Hybrid",
+      "Transformer",
+      "LSTM",
+      "CNN + LSTM",
+      "LSTM + Transformer",
+      "GRU"
+    ],
+    "winner_model": "GRU + Transformer",
+    "winner_composite_score": 82.0,
+    "winner_metrics": {
+      "accuracy_%": 51.9,
+      "directional_accuracy_%": 50.4,
+      "total_return_%": 79.9,
+      "sharpe_ratio": 4.35,
+      "win_rate_%": 71.9,
+      "max_drawdown_%": 4.7
+    },
+    "research_comparison": {
+      "avg_individual_sharpe": -0.03,
+      "avg_hybrid_sharpe": 1.19,
+      "avg_individual_accuracy_%": 48.9,
+      "avg_hybrid_accuracy_%": 50.3,
+      "avg_individual_return_%": -5.6,
+      "avg_hybrid_return_%": 20.9,
+      "best_individual": "Transformer",
+      "best_individual_score": 49.5,
+      "best_hybrid": "GRU + Transformer",
+      "best_hybrid_score": 82.0,
+      "hybrid_outperforms": true,
+      "verdict": "Hybrid combinations achieved superior risk-adjusted alpha (Avg Sharpe: 1.19 vs -0.03, Accuracy: 50.3% vs 48.9%)."
+    },
+    "ablation_summary": null,
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-TCS-1788686797-C54304",
+    "timestamp": "2026-09-06 14:56:37",
+    "symbol": "TCS",
+    "dataset_span": "2010 - 2025 (NSE Cash Market)",
+    "train_ratio": 0.8,
+    "horizon_days": 5,
+    "models_evaluated": [
+      "LSTM + Transformer",
+      "GRU",
+      "GRU + Transformer",
+      "Transformer",
+      "LSTM",
+      "CNN + LSTM",
+      "Multi-Input Hybrid"
+    ],
+    "winner_model": "LSTM + Transformer",
+    "winner_composite_score": 54.9,
+    "winner_metrics": {
+      "accuracy_%": 54.6,
+      "directional_accuracy_%": 53.1,
+      "total_return_%": 8.3,
+      "sharpe_ratio": 0.27,
+      "win_rate_%": 52.5,
+      "max_drawdown_%": 33.9
+    },
+    "research_comparison": {
+      "avg_individual_sharpe": -0.04,
+      "avg_hybrid_sharpe": -0.05,
+      "avg_individual_accuracy_%": 51.8,
+      "avg_hybrid_accuracy_%": 51.7,
+      "avg_individual_return_%": -6.8,
+      "avg_hybrid_return_%": -6.2,
+      "best_individual": "GRU",
+      "best_individual_score": 37.1,
+      "best_hybrid": "LSTM + Transformer",
+      "best_hybrid_score": 54.9,
+      "hybrid_outperforms": true,
+      "verdict": "Hybrid combinations achieved superior risk-adjusted alpha (Avg Sharpe: -0.05 vs -0.04, Accuracy: 51.7% vs 51.8%)."
+    },
+    "ablation_summary": null,
+    "notes": ""
+  }
+]
