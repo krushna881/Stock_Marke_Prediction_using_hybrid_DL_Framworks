@@ -1,7 +1,16 @@
-# Multi-Modal Hybrid Deep Learning for Robust Multi-Day Stock Direction Forecasting
+# Stock Price Prediction Using An Advanced Hybrid Deep Learning Framework
 
-**Author(s):** Quantitative Systems & Machine Learning Research Group  
-**Target Venue:** *International Conference on Artificial Intelligence, Machine Learning & Cybernetics (IC-AIMLC)*  
+**Authors:**
+1. **Krushna Arun Padole** (krushnapadole05@gmail.com)
+2. **Devyani Lomendra Bisen** (devyanibisen01@gmail.com)
+3. **Chinteshwar Liladhar Dhakate** (chinteshwardhakate81@gmail.com)
+4. **Deepika Atmaprasad Rajguru** (deepikarajguru2004@gmail.com)
+5. **Prof. Ashish Talekar** (ashish.talekar@raisoni.net)
+
+**Affiliation:**
+Department of Artificial Intelligence, G. H. Raisoni College of Engineering, Nagpur, Nagpur, Maharashtra, India
+
+**Target Venue:** *International Conference on Artificial Intelligence, Machine Learning & Cybernetics (IC-AIMLC 2026)*  
 **Track:** Deep Learning and Financial Cybernetics (Microsoft CMT)  
 
 ---
@@ -64,7 +73,7 @@ Table I outlines the primary dataset characteristics and experimental setup used
 ## 4. Proposed Methodology
 
 ### 4.1 Architecture Design
-The proposed Multi-Modal Hybrid Deep Learning Framework is structured as a dual-branch network with late-stage fusion (Fig. 1). Branch 1 processes the 20-day lookback sequence matrix $\mathbf{X}_t^{\text{seq}} \in \mathbb{R}^{20 \times D_{\text{seq}}}$ through a 2-layer Bidirectional GRU (hidden dimension $H=48$) coupled with a 4-head self-attention pooling mechanism. Branch 2 processes a cross-sectional tabular vector $\mathbf{x}_t^{\text{tab}} \in \mathbb{R}^{D_{\text{tab}}}$ (market-regime features derived from the NIFTY 50 benchmark, candlestick pattern flags, relative strength, and pre-trade news sentiment) through a dense Multi-Layer Perceptron (MLP) with GELU activation, Batch Normalization, and Dropout ($p=0.2$). Embeddings are concatenated ($\text{dim}=80$) and projected through a dense latent block ($\text{dim}=64$) to dual prediction heads.
+The proposed Multi-Modal Hybrid Deep Learning Framework is structured as a dual-branch network with late-stage fusion (Fig. 1). Branch 1 processes the 20-day lookback sequence matrix $\mathbf{X}_t^{\text{seq}} \in \mathbb{R}^{20 \times D_{\text{seq}}}$ through a 2-layer Bidirectional GRU (hidden dimension $H=48$) coupled with a linear self-attention pooling mechanism ($\text{Linear}(96, 1)$ followed by softmax over time). Branch 2 processes a cross-sectional tabular vector $\mathbf{x}_t^{\text{tab}} \in \mathbb{R}^{D_{\text{tab}}}$ (market-regime features derived from the NIFTY 50 benchmark, candlestick pattern flags, relative strength, and pre-trade news sentiment) through a dense Multi-Layer Perceptron (MLP) with Layer Normalization, GELU activation, and Dropout ($p=0.15$). The sequential embedding ($\text{dim}=96$) and tabular embedding ($\text{dim}=48$) are concatenated ($\text{dim}=144$) and projected through a dense latent fusion block ($\text{dim}=48$) with Layer Normalization and GELU to dual prediction heads.
 
 *(Refer to Fig. 1 in `research/paper/figures/fig1_system_architecture.png` for complete block schematic).*
 
@@ -77,12 +86,12 @@ Deterministic candlestick filters detect six structural edge patterns:
 5. Golden Cross (`P_GoldenCross`): $\text{EMA}_{50}$ crosses above $\text{EMA}_{200}$.
 6. Relative Strength Leader (`P_RS_Leader`): Excess return $> 2\%$ over NIFTY 50 during market uptrend.
 
-**News Sentiment Pipeline**: Corporate news headlines are ingested from financial RSS feeds (Google News RSS, MoneyControl, Economic Times) mapped by ticker and corporate keywords. Headlines are cached locally with a 4-hour time-to-live. To strictly avoid lookahead leakage, headlines are filtered by publication timestamp ($t_{\text{pub}} < t_{\text{trade}}$). Headlines are scored using a domain-specific financial sentiment lexicon based on Loughran-McDonald terminology. On trading days without corporate news publications, the sentiment score defaults to neutral ($0.0$), preventing the model from hallucinating signals in the absence of corporate news.
+**News Sentiment Pipeline**: Corporate news headlines are ingested from financial RSS feeds (Google News RSS, MoneyControl, Economic Times) mapped by ticker and corporate keywords. Headlines are cached locally with a 4-hour time-to-live. To strictly avoid lookahead leakage, headlines are filtered by publication timestamp ($t_{\text{pub}} < t_{\text{trade}}$). Headlines are scored using a domain-specific financial sentiment lexicon based on Loughran-McDonald terminology combined with NLP polarity. On trading days without corporate news publications, the sentiment score defaults to neutral ($0.0$), preventing the model from hallucinating signals in the absence of corporate news.
 
 ### 4.3 Loss Function, Embargo Protocol & Trading Strategy
-The network is trained using a joint multi-task loss function:
-$$\mathcal{L}_{\text{total}} = \text{MSE}(y^{\text{ret}}, \hat{y}^{\text{ret}}) + \lambda \cdot \text{BCE}(y^{\text{dir}}, \hat{p}^{\text{dir}})$$
-with $\lambda = 1.0$. For each forecast origin $t$, the target continuous return is $y_t^{\text{ret}} = (P_{t+5} - P_t) / P_t$. To prevent lookahead label leakage across the train/test split (split index $N_{\text{split}} = \lfloor 0.80 \cdot N \rfloor$), an embargo buffer of $h=5$ trading days is applied: training samples in $[N_{\text{split}} - 5, N_{\text{split}} - 1]$ are removed from the training set, ensuring $t_{\text{train,max}} + 5 \le t_{\text{test,min}}$.
+The network is trained using a joint multi-task loss function combining Huber loss for continuous returns and Binary Cross-Entropy (BCE) for directional movement:
+$$\mathcal{L}_{\text{total}} = \text{Huber}(y^{\text{ret}}, \hat{y}^{\text{ret}}) + \lambda_{\text{dir}} \cdot \text{BCE}(y^{\text{dir}}, \hat{p}^{\text{dir}})$$
+with $\delta = 1.0$ and $\lambda_{\text{dir}} = 0.5$. For each forecast origin $t$, the target continuous return is $y_t^{\text{ret}} = (P_{t+5} - P_t) / P_t$. To prevent lookahead label leakage across the train/test split (split index $N_{\text{split}} = \lfloor 0.80 \cdot N \rfloor$), an embargo buffer of $h=5$ trading days is applied: training samples in $[N_{\text{split}} - 5, N_{\text{split}} - 1]$ are removed from the training set, ensuring $t_{\text{train,max}} + 5 \le t_{\text{test,min}}$.
 
 **Trading Execution Rules**: The strategy operates as a long-only portfolio system. When predicted directional probability satisfies $\hat{p}^{\text{dir}} \ge \tau$ ($\tau = 0.50$), a long position is initiated at the Open of session $t+1$ with $0.05\%$ slippage ($P_{\text{exec}} = P_{t+1}^{\text{open}} \times 1.0005$). Position sizing allocates $95\%$ of available capital per trade, maintaining a $5\%$ cash buffer. Positions exit at next-session Open with $0.05\%$ exit slippage upon the earliest of: (1) a fixed stop-loss of $-6.0\%$; (2) a fixed profit target of $+12.0\%$; or (3) 15 trading days elapsed. Stop-loss and take-profit parameters are fixed ex-ante without test-set tuning.
 
@@ -136,8 +145,10 @@ To test temporal stability, chronological walk-forward validation was executed a
 
 Across all 9 individual equity-regime folds, out-of-sample directional accuracy averaged **$51.76\%$** with a sample standard deviation of **$3.96\%$** (population standard deviation: $3.73\%$), providing evidence that the model's predictive performance is not confined to a single evaluation period.
 
-### 6.4 Transaction-Cost Profitability & Regime Breakdown (RQ4)
-Table IV combines transaction friction sensitivity and benchmark market regime performance into a single compact matrix across the 5 equities under the backtest simulation engine.
+### 6.4 Transaction-Cost Profitability & Execution Evaluation (RQ4)
+Table IV reports strategy performance inside the dynamic portfolio execution engine across transaction fee tiers and benchmark regimes. 
+
+**Methodological Protocol Distinction**: Crucially, Table IV evaluates the Multi-Input Hybrid under dynamic risk management (-6.0% stop-loss, +12.0% profit target, 0.05% execution slippage, and multi-horizon holding flexibility over 45 parameter configurations per fee tier: 5 equities × 3 holding horizons [5, 10, 15 days] × 3 thresholds [0.45, 0.50, 0.55]). This active trade management curtails downside drift, lifting average net return to +18.22% and Sharpe ratio to 1.37 under 0.10% transaction friction (compared to the unmanaged 5-day baseline of Table II: +11.20%, 0.452 Sharpe, 54.22% win rate).
 
 **TABLE IV: Combined Robustness Matrix: Transaction Cost Friction & Benchmark Market Regimes**
 
@@ -158,7 +169,7 @@ Addressing the research questions systematically:
 - **RQ1**: Multi-modal hybrid models deliver balanced performance across diverse market conditions. While pure Transformers achieved higher Sharpe in trending periods, the Multi-Input Hybrid achieved the highest cumulative return ($+11.20\%$) and highest trade win rate in model comparisons ($54.22\%$).
 - **RQ2**: Decoupled late fusion provides the decisive architectural breakthrough ($+23.54\%$ return delta). Pre-trade news sentiment provides a positive boost to basic models, but its contribution in multi-modal hybrid networks is nuanced; technical indicators already capture primary momentum, and unstructured headlines can introduce noise.
 - **RQ3**: Walk-forward validation across 9 folds confirmed steady predictive accuracy (mean $51.76\%$, SD $3.96\%$), providing evidence that the model's predictive performance is not confined to a single evaluation period.
-- **RQ4**: The strategy survives realistic transaction friction up to $0.10\%$ ($+18.22\%$ return, $1.37$ Sharpe), demonstrating economic translation beyond raw statistical accuracy.
+- **RQ4 & Protocol Distinction**: Notice the methodological distinction between Table II and Table IV: Table II reflects a standardized, unmanaged 5-day fixed holding benchmark across all seven models (+11.20% return, 0.452 Sharpe). In contrast, Table IV evaluates the hybrid within the full quantitative execution engine incorporating asymmetric risk controls (cutting losses at -6.0% and locking gains at +12.0%), which curtails downside drift and elevates net return to +18.22% and Sharpe to 1.37 under 0.10% transaction friction.
 
 ---
 

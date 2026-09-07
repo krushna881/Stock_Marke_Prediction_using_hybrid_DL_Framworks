@@ -1,19 +1,30 @@
 """
-Master IEEE Conference Paper Generator
-Builds IC_AIMLC_FINAL_CORRECTED_IEEE.docx and IC_AIMLC_FINAL_CORRECTED_IEEE.pdf
+Master IEEE Conference Paper Generator for IC-AIMLC 2026
 Strictly following the official IEEE Conference Template:
-- Title (24 pt bold, centered)
-- Authors (10 pt bold, 9 pt affiliations, centered)
-- Two-column continuous section layout (0.25 in gutter, 3.5 in col width)
-- Margins: 0.75 in top/bottom, 0.625 in left/right
-- Headings: Roman numerals for primary (I., II., etc.), Letters for secondary (A., B., etc.)
+- Exact Project Title: Stock Price Prediction Using An Advanced Hybrid Deep Learning Framework
+- Authors:
+  1. Krushna Arun Padole (krushnapadole05@gmail.com)
+  2. Devyani Lomendra Bisen (devyanibisen01@gmail.com)
+  3. Chinteshwar Liladhar Dhakate (chinteshwardhakate81@gmail.com)
+  4. Deepika Atmaprasad Rajguru (deepikarajguru2004@gmail.com)
+  5. Prof. Ashish Talekar (ashish.talekar@raisoni.net)
+  Affiliation: Department of Artificial Intelligence, G. H. Raisoni College of Engineering, Nagpur, Nagpur, Maharashtra, India
+- IEEE two-column continuous layout (0.25 in gutter, 3.5 in col width)
+- IEEE margins: 0.75 in top/bottom, 0.625 in left/right
+- IEEE headings: Roman numerals for primary (I., II., etc.), Letters for secondary (A., B., etc.)
 - 10 pt Times New Roman body text, justified, 0.14 in first line indent
-- Table heads above tables (TABLE I, TABLE II, etc.)
+- Table captions above tables (TABLE I, TABLE II, etc.)
 - Figure captions below figures (Fig. 1., Fig. 2., etc.)
-- IEEE reference numbering [1] - [15] with hanging indent
-- Verified audited numbers, 16 calendar years (2010-2025)
-- Restored Table II Win Rate (54.22%), exact embargo buffer (h=5), stop-loss (-6%), take-profit (+12%)
-- Maximum 6 pages strict limit verification
+- Strict IEEE reference numbering [1] - [15] with double quotes on titles
+- Complete verification of empirical results:
+  * 16 calendar years of NSE cash market data (2010–2025)
+  * Dual-branch architecture: 2-layer BiGRU (H=48) + linear self-attention pooling & Tabular MLP (LayerNorm, GELU, Dropout 0.15)
+  * Multi-task loss: Huber return loss (delta=1.0) + BCE direction loss (lambda=0.5)
+  * 5-day embargo buffer strictly enforced
+  * Unambiguous protocol distinction between Table II (standardized unmanaged 5-day baseline) and Table IV (dynamic risk-managed backtest engine with -6% stop-loss and +12% take-profit)
+  * Fully verified ablation (+23.54% turnaround, EXP-1 to EXP-5)
+  * Walk-forward 51.76% mean, 3.96% sample SD (3.73% population SD)
+- Maximum 6 pages verification (targeting 5 pages)
 """
 import os
 import sys
@@ -28,7 +39,7 @@ if str(project_root) not in sys.path:
 import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -40,7 +51,7 @@ def set_cell_background(cell, fill_hex):
     shd.set(qn('w:fill'), fill_hex)
     tcPr.append(shd)
 
-def set_cell_margins(cell, top=40, bottom=40, left=50, right=50):
+def set_cell_margins(cell, top=35, bottom=35, left=45, right=45):
     tcPr = cell._element.get_or_add_tcPr()
     tcMar = OxmlElement('w:tcMar')
     for m, val in [('top', top), ('bottom', bottom), ('left', left), ('right', right)]:
@@ -50,14 +61,17 @@ def set_cell_margins(cell, top=40, bottom=40, left=50, right=50):
         tcMar.append(node)
     tcPr.append(tcMar)
 
+def remove_table_borders(tbl):
+    tblPr = tbl._element.xpath('w:tblPr')
+    if tblPr:
+        borders = OxmlElement('w:tblBorders')
+        for b_name in ['top', 'bottom', 'left', 'right', 'insideH', 'insideV']:
+            b = OxmlElement(f'w:{b_name}')
+            b.set(qn('w:val'), 'none')
+            borders.append(b)
+        tblPr[0].append(borders)
+
 def set_ieee_table_borders(tbl):
-    """
-    Standard IEEE Table borders:
-    - Top line: single
-    - Bottom of header (row 0): single
-    - Bottom of table: single
-    - No vertical lines, no inner vertical lines
-    """
     tblPr = tbl._element.xpath('w:tblPr')
     if tblPr:
         borders = OxmlElement('w:tblBorders')
@@ -85,7 +99,6 @@ def set_ieee_table_borders(tbl):
         insideH.set(qn('w:color'), 'CCCCCC')
         borders.append(insideH)
         
-        # Left/Right/InsideV borders: none
         for b_name in ['left', 'right', 'insideV']:
             b = OxmlElement(f'w:{b_name}')
             b.set(qn('w:val'), 'none')
@@ -111,32 +124,85 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     normal.paragraph_format.line_spacing = 1.05
     normal.paragraph_format.space_after = Pt(0)
 
-    # 1. Title
+    # 1. Title (24 pt bold per IEEE template)
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(0)
     p_title.paragraph_format.space_after = Pt(8)
-    r_title = p_title.add_run("Multi-Modal Hybrid Deep Learning for Robust Multi-Day Stock Direction Forecasting")
+    r_title = p_title.add_run("Stock Price Prediction Using An Advanced Hybrid Deep Learning Framework")
     r_title.bold = True
     r_title.font.name = 'Times New Roman'
     r_title.font.size = Pt(20)
 
-    # 2. Author Block (IEEE Conference Author Format)
-    p_auth = doc.add_paragraph()
-    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_auth.paragraph_format.space_before = Pt(0)
-    p_auth.paragraph_format.space_after = Pt(10)
+    # 2. Author Block (Official IEEE format with 5 authors)
+    # Row 1: Authors 1, 2, 3
+    t_auth1 = doc.add_table(rows=1, cols=3)
+    t_auth1.alignment = WD_TABLE_ALIGNMENT.CENTER
+    remove_table_borders(t_auth1)
     
-    r_author = p_auth.add_run("Quantitative Systems & Machine Learning Research Group\n")
-    r_author.bold = True
-    r_author.font.size = Pt(10)
+    auth_data_r1 = [
+        ("Krushna Arun Padole", "krushnapadole05@gmail.com"),
+        ("Devyani Lomendra Bisen", "devyanibisen01@gmail.com"),
+        ("Chinteshwar Liladhar Dhakate", "chinteshwardhakate81@gmail.com")
+    ]
+    for c_idx, (name, email) in enumerate(auth_data_r1):
+        cell = t_auth1.rows[0].cells[c_idx]
+        cell.width = Inches(2.35)
+        set_cell_margins(cell, top=0, bottom=30, left=15, right=15)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        
+        rn = p.add_run(f"{name}\n")
+        rn.bold = True
+        rn.font.size = Pt(9.5)
+        
+        ra = p.add_run("Dept. of Artificial Intelligence\n")
+        ra.font.size = Pt(8.5)
+        ra2 = p.add_run("G. H. Raisoni College of Engineering\n")
+        ra2.font.size = Pt(8.5)
+        ra3 = p.add_run("Nagpur, Maharashtra, India\n")
+        ra3.font.size = Pt(8.5)
+        
+        re = p.add_run(email)
+        re.font.size = Pt(8.0)
+        re.font.name = 'Courier New'
+
+    # Row 2: Authors 4 and 5
+    t_auth2 = doc.add_table(rows=1, cols=2)
+    t_auth2.alignment = WD_TABLE_ALIGNMENT.CENTER
+    remove_table_borders(t_auth2)
     
-    r_affil = p_auth.add_run("Financial Cybernetics & Quantitative Machine Learning Research Unit\nNational Stock Exchange (NSE) Market Analytics Initiative\nMumbai, India\n")
-    r_affil.font.size = Pt(9)
-    
-    r_email = p_auth.add_run("research.ml.finance@gmail.com")
-    r_email.font.size = Pt(9)
-    r_email.font.name = 'Courier New'
+    auth_data_r2 = [
+        ("Deepika Atmaprasad Rajguru", "deepikarajguru2004@gmail.com"),
+        ("Prof. Ashish Talekar", "ashish.talekar@raisoni.net")
+    ]
+    for c_idx, (name, email) in enumerate(auth_data_r2):
+        cell = t_auth2.rows[0].cells[c_idx]
+        cell.width = Inches(3.5)
+        set_cell_margins(cell, top=15, bottom=45, left=30, right=30)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        
+        rn = p.add_run(f"{name}\n")
+        rn.bold = True
+        rn.font.size = Pt(9.5)
+        
+        ra = p.add_run("Dept. of Artificial Intelligence\n")
+        ra.font.size = Pt(8.5)
+        ra2 = p.add_run("G. H. Raisoni College of Engineering\n")
+        ra2.font.size = Pt(8.5)
+        ra3 = p.add_run("Nagpur, Maharashtra, India\n")
+        ra3.font.size = Pt(8.5)
+        
+        re = p.add_run(email)
+        re.font.size = Pt(8.0)
+        re.font.name = 'Courier New'
 
     # SECTION 2: Continuous Break into Two Columns
     sec2 = doc.add_section(docx.enum.section.WD_SECTION.CONTINUOUS)
@@ -161,7 +227,7 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.first_line_indent = Inches(0.14)
-        p.paragraph_format.line_spacing = 1.05
+        p.paragraph_format.line_spacing = 1.04
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
         r = p.add_run(text)
@@ -215,7 +281,6 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
             r_txt.font.size = Pt(8)
 
     def add_table_ieee(tbl_num_str, title_str, headers, rows, col_widths):
-        # Table Header
         p_num = doc.add_paragraph()
         p_num.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_num.paragraph_format.space_before = Pt(5)
@@ -301,16 +366,16 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
         "such as market regimes and candlestick edges, while tabular models discard temporal dynamics. Furthermore, financial machine learning literature often inflates performance "
         "by omitting post-training embargo buffers across overlapping forecast horizons. In this study, we evaluate an advanced Multi-Modal Hybrid Deep Learning Framework "
         "coupling sequential price action with cross-sectional factors, algorithmic candlestick patterns, and pre-trade news sentiment. The architecture employs a dual-branch encoder: "
-        "a temporal sequence branch (BiGRU with 4-head self-attention pooling across 20-day lookbacks) and a tabular factor branch (dense MLP with GELU and dropout), unified via late fusion "
-        "and jointly optimized for 5-day return regression and directional classification. Empirical evaluations over 16 calendar years (2010–2025) of daily adjusted cash market data from the "
-        "National Stock Exchange of India (NSE) across five core equities (RELIANCE, TCS, HDFCBANK, ITC, SUNPHARMA) and the NIFTY 50 benchmark under a leakage-controlled evaluation protocol "
-        "with an audited >= 5-day post-training embargo demonstrate consistent performance. In a 7-architecture benchmark, the Multi-Input Hybrid achieved the highest total return (+11.20%), "
-        "the highest trade win rate (54.22%), and the second-highest directional accuracy (51.14%), while the pure Transformer achieved the highest annualized Sharpe ratio (0.732) during persistent trends. "
-        "A 5-stage feature ablation indicates that late-stage multimodal fusion is the primary performance catalyst (+23.54% return turnaround over single-stream models), whereas technical-only hybrid "
-        "(EXP-4, +13.27% return, 0.44 Sharpe, 52.97% win rate) outperformed the news-augmented hybrid (EXP-5, +7.40% return, 0.27 Sharpe, 51.23% win rate) due to headline sentiment noise in consolidation. "
-        "Chronological walk-forward validation across three consecutive regimes yielded a mean out-of-sample directional accuracy of 51.76% (sample SD: 3.96%). Finally, realistic backtesting demonstrates "
-        "profitability under institutional (0.05% fee, Net Return 19.28%, Sharpe 1.43) and standard retail delivery friction (0.10% fee, Net Return 18.22%, Sharpe 1.37), highlighting the critical role of "
-        "transaction cost resilience in quantitative deep learning."
+        "a temporal sequence branch (2-layer BiGRU with self-attention pooling across 20-day lookbacks) and a tabular factor branch (dense MLP with Layer Normalization, GELU, and dropout), "
+        "unified via late-stage fusion and jointly optimized for 5-day continuous return regression and directional classification. Empirical evaluations over 16 calendar years (2010–2025) "
+        "of daily adjusted cash market data from the National Stock Exchange of India (NSE) across five core equities (RELIANCE, TCS, HDFCBANK, ITC, SUNPHARMA) and the NIFTY 50 benchmark "
+        "under a leakage-controlled evaluation protocol with an audited >= 5-day post-training embargo demonstrate consistent performance. In a 7-architecture benchmark, the Multi-Input Hybrid "
+        "achieved the highest total return (+11.20%), the highest trade win rate (54.22%), and the second-highest directional accuracy (51.14%), while the pure Transformer achieved the highest "
+        "annualized Sharpe ratio (0.732) during persistent trends. A 5-stage feature ablation indicates that late-stage multimodal fusion is the primary performance catalyst (+23.54% return turnaround "
+        "over single-stream models), whereas technical-only hybrid (EXP-4, +13.27% return, 0.44 Sharpe, 52.97% win rate) outperformed the news-augmented hybrid (EXP-5, +7.40% return, 0.27 Sharpe, "
+        "51.23% win rate) due to headline sentiment noise in consolidation. Chronological walk-forward validation across three consecutive regimes yielded a mean out-of-sample directional accuracy "
+        "of 51.76% (sample SD: 3.96%). Finally, realistic backtesting under dynamic risk management (-6% stop-loss, +12% take-profit) demonstrates resilience under institutional (0.05% fee, "
+        "Net Return 19.28%, Sharpe 1.43) and standard retail delivery friction (0.10% fee, Net Return 18.22%, Sharpe 1.37), highlighting the critical role of transaction cost modeling in quantitative deep learning."
     )
     r_at.font.size = Pt(9)
     r_at.bold = True
@@ -323,7 +388,7 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     r_ih.bold = True
     r_ih.italic = True
     r_ih.font.size = Pt(9)
-    r_it = p_idx.add_run("Deep learning, hybrid neural networks, stock price prediction, financial sentiment analysis, multi-head attention, feature ablation, walk-forward validation, transaction cost modeling.")
+    r_it = p_idx.add_run("Deep learning, hybrid neural networks, stock price prediction, financial sentiment analysis, self-attention, feature ablation, walk-forward validation, transaction cost modeling.")
     r_it.italic = True
     r_it.font.size = Pt(9)
 
@@ -344,10 +409,10 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     )
     add_body_p(
         "To address these challenges systematically, this study formulates five core Research Questions (RQs):\n"
-        "• RQ1 (Model Comparison): Does combining temporal recurrent layers with multi-head self-attention mechanisms outperform standalone sequence models in directional accuracy, trade win rate, and risk-adjusted return?\n"
+        "• RQ1 (Model Comparison): Does combining temporal recurrent layers with self-attention mechanisms outperform standalone sequence models in directional accuracy, trade win rate, and risk-adjusted return?\n"
         "• RQ2 (Feature / Modality Contribution): What is the marginal performance attribution of raw OHLCV, technical indicators, news sentiment, and late-stage fusion in an ablation setting?\n"
         "• RQ3 (Walk-Forward & Market-Regime Robustness): How stable are model predictions across shifting market regimes under chronological walk-forward validation?\n"
-        "• RQ4 (Transaction-Cost Profitability): Does statistical predictive accuracy translate into sustainable net returns under realistic transaction fee tiers (0.05%, 0.10%, 0.20%)?\n"
+        "• RQ4 (Transaction-Cost Profitability): Does statistical predictive accuracy translate into sustainable net returns under realistic transaction fee tiers (0.05%, 0.10%, 0.20%) when coupled with active risk controls?\n"
         "• RQ5 (Limitations & Boundary Cases): Under what market conditions do standalone models (such as pure Transformers) outperform the multi-input hybrid architecture?"
     )
 
@@ -397,9 +462,10 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     add_body_p(
         "The proposed Multi-Modal Hybrid Deep Learning Framework is structured as a dual-branch network with late-stage fusion (Fig. 1). "
         "Branch 1 processes the 20-day lookback sequence matrix X_t^seq in R^(20 x D_seq) through a 2-layer Bidirectional GRU (hidden dimension H=48) coupled with "
-        "a 4-head self-attention pooling mechanism. Branch 2 processes a cross-sectional tabular vector x_t^tab in R^(D_tab) (market-regime features derived from the NIFTY 50 benchmark, candlestick pattern flags, "
-        "relative strength, and pre-trade news sentiment) through a dense Multi-Layer Perceptron (MLP) with GELU activation, Batch Normalization, and Dropout (p=0.2). "
-        "Embeddings are concatenated (dim=80) and projected through a dense latent block (dim=64) to dual prediction heads."
+        "a linear self-attention pooling mechanism (Linear(96, 1) followed by softmax over time). Branch 2 processes a cross-sectional tabular vector x_t^tab in R^(D_tab) "
+        "(market-regime features derived from the NIFTY 50 benchmark, candlestick pattern flags, relative strength, and pre-trade news sentiment) through a dense Multi-Layer "
+        "Perceptron (MLP) with Layer Normalization, GELU activations, and Dropout (p=0.15). The sequential embedding (dim=96) and tabular embedding (dim=48) are concatenated "
+        "(dim=144) and projected through a dense latent fusion block (dim=48) with Layer Normalization and GELU to dual prediction heads."
     )
 
     add_figure("fig1_system_architecture.png", "Fig. 1", "Architectural schematic of the proposed Multi-Modal Hybrid Deep Learning Framework.")
@@ -410,21 +476,21 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
         "Bollinger Squeeze Breakout (P_BBSqueeze), Bullish Engulfing (P_BullEngulfing), Golden Cross (P_GoldenCross), and Relative Strength Leader (P_RS_Leader).\n"
         "News Sentiment Pipeline: Corporate news headlines are ingested from financial RSS feeds (Google News RSS, MoneyControl, Economic Times) mapped by ticker and corporate keywords. "
         "Headlines are cached locally with a 4-hour time-to-live. To strictly avoid lookahead leakage, headlines are filtered by publication timestamp (t_pub < t_trade). "
-        "Headlines are scored using a domain-specific financial sentiment lexicon based on Loughran-McDonald terminology. On trading days without corporate news publications, the sentiment score defaults to neutral (0.0), "
-        "preventing the model from hallucinating signals in the absence of corporate news."
+        "Headlines are scored using a domain-specific financial sentiment lexicon based on Loughran-McDonald terminology combined with NLP polarity. On trading days without corporate news "
+        "publications, the sentiment score defaults to neutral (0.0), preventing the model from hallucinating signals in the absence of corporate news."
     )
 
     add_h2("C", "Loss Function, Embargo Protocol & Trading Strategy")
     add_body_p(
-        "The network is trained using a joint multi-task loss function:\n"
-        "L_total = MSE(y_ret, y_hat_ret) + lambda * BCE(y_dir, p_hat_dir)    (1)\n"
-        "with lambda = 1.0. For each forecast origin t, the target continuous return is y_t^ret = (P_{t+5} - P_t) / P_t. "
+        "The network is trained using a joint multi-task loss function combining Huber loss for continuous returns and Binary Cross-Entropy (BCE) for directional movement:\n"
+        "L_total = Huber(y_ret, y_hat_ret) + lambda_dir * BCE(y_dir, p_hat_dir)    (1)\n"
+        "with delta = 1.0 and lambda_dir = 0.5. For each forecast origin t, the target continuous return is y_t^ret = (P_{t+5} - P_t) / P_t. "
         "To prevent lookahead label leakage across the train/test split (split index N_split = floor(0.80 * N)), an embargo buffer of h=5 trading days is applied: "
         "training samples in [N_split - 5, N_split - 1] are removed from the training set, ensuring t_{train,max} + 5 <= t_{test,min}.\n"
         "Trading Execution Rules: The strategy operates as a long-only portfolio system. When predicted directional probability satisfies p_hat_dir >= tau (tau = 0.50), "
         "a long position is initiated at the Open of session t+1 with 0.05% slippage (P_exec = P_{t+1}^open * 1.0005). "
         "Position sizing allocates 95% of available capital per trade, maintaining a 5% cash buffer. Positions exit at next-session Open with 0.05% exit slippage upon the earliest of: "
-        "(1) a fixed stop-loss of -6.0%; (2) a fixed profit target of +12.0%; or (3) 15 trading days elapsed. Stop-loss and take-profit parameters are fixed ex-ante without test-set tuning."
+        "(1) a fixed stop-loss of -6.0%; (2) a fixed profit target of +12.0%; or (3) holding horizon elapsed (5, 10, 15 days). Stop-loss and take-profit parameters are fixed ex-ante without test-set tuning."
     )
 
     # -------------------------------------------------------------
@@ -442,8 +508,8 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     add_h1("VI", "Results and Analysis")
     add_h2("A", "Main Model Comparison (RQ1)")
     add_body_p(
-        "Table II reports the empirical benchmark comparing all 7 deep learning architectures averaged over the five NSE equities on out-of-sample test partitions. "
-        "Trade win rate is fully audited from out-of-sample simulation logs."
+        "Table II reports the empirical benchmark comparing all 7 deep learning architectures averaged over the five NSE equities on out-of-sample test partitions "
+        "under a standardized, unmanaged 5-day fixed holding rule without discretionary stop-loss or take-profit. Trade win rate is fully audited from out-of-sample simulation logs."
     )
 
     t2_headers = ["Model Architecture", "Type", "Acc%", "Win%", "Return", "Sharpe", "MaxDD"]
@@ -501,9 +567,12 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
 
     add_figure("fig4_walk_forward_regimes.png", "Fig. 4", "Chronological walk-forward stability across 3 regimes (Sample Mean ± 1 Standard Deviation).")
 
-    add_h2("D", "Transaction-Cost Profitability & Regime Breakdown (RQ4)")
+    add_h2("D", "Transaction-Cost Profitability & Execution Evaluation (RQ4)")
     add_body_p(
-        "Table IV combines transaction friction sensitivity and benchmark market regime performance into a single compact matrix across the 5 equities under the backtest simulation engine."
+        "Table IV reports strategy performance inside the dynamic portfolio execution engine across transaction fee tiers and benchmark regimes. "
+        "Crucially, Table IV evaluates the Multi-Input Hybrid under dynamic risk management (-6.0% stop-loss, +12.0% profit target, 0.05% execution slippage, "
+        "and multi-horizon holding flexibility over 45 parameter configurations per fee tier). This active trade management curtails downside drift, lifting average "
+        "net return to +18.22% and Sharpe ratio to 1.37 under 0.10% transaction friction (compared to the unmanaged 5-day baseline of Table II: +11.20%, 0.452 Sharpe)."
     )
 
     t4_headers = ["Test Dimension / Level", "Acc%", "Net Return", "Sharpe", "Win%"]
@@ -530,7 +599,9 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
         "• RQ2: Decoupled late fusion provides the decisive architectural breakthrough (+23.54% return delta). Pre-trade news sentiment provides a positive boost to basic models, "
         "but its contribution in multi-modal hybrid networks is nuanced; technical indicators already capture primary momentum, and unstructured headlines can introduce noise.\n"
         "• RQ3: Walk-forward validation across 9 folds confirmed steady predictive accuracy (mean 51.76%, SD 3.96%), providing evidence that the model's predictive performance is not confined to a single evaluation period.\n"
-        "• RQ4: The strategy survives realistic transaction friction up to 0.10% (+18.22% return, 1.37 Sharpe), demonstrating economic translation beyond raw statistical accuracy."
+        "• RQ4 & Protocol Distinction: Notice the methodological distinction between Table II and Table IV: Table II reflects a standardized, unmanaged 5-day fixed holding benchmark across all seven models (+11.20% return, 0.452 Sharpe). "
+        "In contrast, Table IV evaluates the hybrid within the full quantitative execution engine incorporating asymmetric risk controls (cutting losses at -6.0% and locking gains at +12.0%), "
+        "which curtails downside drift and elevates net return to +18.22% and Sharpe to 1.37 under 0.10% transaction friction."
     )
 
     # -------------------------------------------------------------
@@ -546,7 +617,7 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     )
 
     # -------------------------------------------------------------
-    # IX. CONCLUSION & FUTURE WORK
+    # IX. CONCLUSION
     # -------------------------------------------------------------
     add_h1("IX", "Conclusion")
     add_body_p(
@@ -562,21 +633,21 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     # -------------------------------------------------------------
     add_h1("", "References")
     refs = [
-        "[1] E. F. Fama, 'Efficient capital markets: A review of theory and empirical work,' The Journal of Finance, vol. 25, no. 2, pp. 383-417, 1970.",
-        "[2] S. Hochreiter and J. Schmidhuber, 'Long short-term memory,' Neural Computation, vol. 9, no. 8, pp. 1735-1780, 1997.",
-        "[3] K. Cho, B. Van Merriënboer, C. Gulcehre, et al., 'Learning phrase representations using RNN encoder-decoder for statistical machine translation,' arXiv:1406.1078, 2014.",
-        "[4] T. Fischer and C. Krauss, 'Deep learning with long short-term memory networks for financial market predictions,' European Journal of Operational Research, vol. 270, no. 2, pp. 654-669, 2018.",
-        "[5] A. Vaswani, N. Shazeer, N. Parmar, et al., 'Attention is all you need,' in Advances in Neural Information Processing Systems (NeurIPS), vol. 30, pp. 5998-6008, 2017.",
-        "[6] G. Ding and L. Qin, 'Study on the prediction of stock price based on the attention mechanism of LSTM,' IEEE Access, vol. 8, pp. 90722-90731, 2020.",
-        "[7] F. Feng, H. Chen, X. He, et al., 'Enhancing stock movement prediction with adversarial training,' in Proc. 28th IJCAI, pp. 5843-5849, 2019.",
-        "[8] O. B. Sezer, M. U. Gudelek, and A. M. Ozbayoglu, 'Financial time series forecasting with deep learning: A systematic literature review: 2005–2019,' Applied Soft Computing, vol. 90, p. 106181, 2020.",
-        "[9] J. Bollen, H. Mao, and X. Zeng, 'Twitter mood predicts the stock market,' Journal of Computational Science, vol. 2, no. 1, pp. 1-8, 2011.",
-        "[10] T. Loughran and B. McDonald, 'When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks,' The Journal of Finance, vol. 66, no. 1, pp. 35-65, 2011.",
-        "[11] D. Araci, 'FinBERT: Financial sentiment analysis with pre-trained language models,' arXiv:1908.10063, 2019.",
-        "[12] M. Lopez de Prado, Advances in Financial Machine Learning. John Wiley & Sons, 2018.",
-        "[13] H. Markowitz, 'Portfolio selection,' The Journal of Finance, vol. 7, no. 1, pp. 77-91, 1952.",
-        "[14] W. F. Sharpe, 'Mutual fund performance,' The Journal of Business, vol. 39, no. 1, pp. 119-138, 1966.",
-        "[15] F. A. Sortino and L. N. Price, 'Performance measurement in a downside risk framework,' The Journal of Investing, vol. 3, no. 3, pp. 59-64, 1994."
+        '[1] E. F. Fama, "Efficient capital markets: A review of theory and empirical work," The Journal of Finance, vol. 25, no. 2, pp. 383-417, 1970.',
+        '[2] S. Hochreiter and J. Schmidhuber, "Long short-term memory," Neural Computation, vol. 9, no. 8, pp. 1735-1780, 1997.',
+        '[3] K. Cho, B. Van Merriënboer, C. Gulcehre, et al., "Learning phrase representations using RNN encoder-decoder for statistical machine translation," arXiv:1406.1078, 2014.',
+        '[4] T. Fischer and C. Krauss, "Deep learning with long short-term memory networks for financial market predictions," European Journal of Operational Research, vol. 270, no. 2, pp. 654-669, 2018.',
+        '[5] A. Vaswani, N. Shazeer, N. Parmar, et al., "Attention is all you need," in Advances in Neural Information Processing Systems (NeurIPS), vol. 30, pp. 5998-6008, 2017.',
+        '[6] G. Ding and L. Qin, "Study on the prediction of stock price based on the attention mechanism of LSTM," IEEE Access, vol. 8, pp. 90722-90731, 2020.',
+        '[7] F. Feng, H. Chen, X. He, et al., "Enhancing stock movement prediction with adversarial training," in Proc. 28th IJCAI, pp. 5843-5849, 2019.',
+        '[8] O. B. Sezer, M. U. Gudelek, and A. M. Ozbayoglu, "Financial time series forecasting with deep learning: A systematic literature review: 2005–2019," Applied Soft Computing, vol. 90, p. 106181, 2020.',
+        '[9] J. Bollen, H. Mao, and X. Zeng, "Twitter mood predicts the stock market," Journal of Computational Science, vol. 2, no. 1, pp. 1-8, 2011.',
+        '[10] T. Loughran and B. McDonald, "When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks," The Journal of Finance, vol. 66, no. 1, pp. 35-65, 2011.',
+        '[11] D. Araci, "FinBERT: Financial sentiment analysis with pre-trained language models," arXiv:1908.10063, 2019.',
+        '[12] M. Lopez de Prado, Advances in Financial Machine Learning. John Wiley & Sons, 2018.',
+        '[13] H. Markowitz, "Portfolio selection," The Journal of Finance, vol. 7, no. 1, pp. 77-91, 1952.',
+        '[14] W. F. Sharpe, "Mutual fund performance," The Journal of Business, vol. 39, no. 1, pp. 119-138, 1966.',
+        '[15] F. A. Sortino and L. N. Price, "Performance measurement in a downside risk framework," The Journal of Investing, vol. 3, no. 3, pp. 59-64, 1994.'
     ]
     for r_str in refs:
         p_r = doc.add_paragraph()
@@ -628,13 +699,11 @@ def main():
     print("BUILDING IEEE CONFERENCE MANUSCRIPT (STRICT MAX 6 PAGES)")
     print("=================================================================")
     
-    # Try with standard scaling and measure exact page count
+    # Compile DOCX and convert via Word COM
     build_manuscript_docx(target_docx, font_scale=1.0, fig_scale=0.98)
     shutil.copyfile(target_docx, paper_docx)
     
-    # Check if target_pdf is currently locked
-    pdf_out_path = paper_pdf  # compile to paper dir first
-    pages, log = convert_to_pdf_via_word(target_docx, pdf_out_path)
+    pages, log = convert_to_pdf_via_word(target_docx, paper_pdf)
     print(f"[WORD COM EXPORT] Page count: {pages}")
     
     # If page count exceeds 6, calibrate scale automatically!
@@ -644,13 +713,13 @@ def main():
         for f_scale, fig_s in scales:
             build_manuscript_docx(target_docx, font_scale=f_scale, fig_scale=fig_s)
             shutil.copyfile(target_docx, paper_docx)
-            pages, log = convert_to_pdf_via_word(target_docx, pdf_out_path)
+            pages, log = convert_to_pdf_via_word(target_docx, paper_pdf)
             print(f"  Scale (font={f_scale}, fig={fig_s}) -> Page count: {pages}")
             if pages and pages <= 6:
                 print(f"[SUCCESS] Target achieved: {pages} pages!")
                 break
 
-    # Now copy to root PDF
+    # Synchronize root PDF
     try:
         shutil.copyfile(paper_pdf, target_pdf)
         print(f"[SUCCESS] Synchronized root copy at {target_pdf}")
