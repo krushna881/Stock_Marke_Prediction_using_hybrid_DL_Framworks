@@ -1,7 +1,7 @@
 [
   {
-    "date": "2026-09-07",
-    "timestamp": "2026-09-07T09:43:35.381325",
+    "date": "2026-09-08",
+    "timestamp": "2026-09-08T15:12:08.802998",
     "model": "Adaptive Hybrid Framework",
     "picks": [
       {
@@ -11,16 +11,16 @@
         "expected_return_%": 2.1,
         "reliability_score": 70.2,
         "confidence_%": 86,
-        "sentiment_score": 0.189
+        "sentiment_score": 0.188
       },
       {
         "symbol": "TCS",
         "price": 3129.02,
         "prediction": "BUY",
-        "expected_return_%": 3.8,
-        "reliability_score": 57.7,
+        "expected_return_%": 3.9,
+        "reliability_score": 58.4,
         "confidence_%": 81,
-        "sentiment_score": -0.066
+        "sentiment_score": 0.025
       },
       {
         "symbol": "HDFCBANK",
@@ -29,25 +29,77 @@
         "expected_return_%": -0.3,
         "reliability_score": 57.3,
         "confidence_%": 52,
-        "sentiment_score": 0.03
+        "sentiment_score": 0.034
       },
       {
         "symbol": "SUNPHARMA",
         "price": 1704.63,
         "prediction": "HOLD",
         "expected_return_%": -1.2,
-        "reliability_score": 51.3,
-        "confidence_%": 52,
-        "sentiment_score": 0.065
+        "reliability_score": 52.0,
+        "confidence_%": 53,
+        "sentiment_score": 0.123
       },
       {
         "symbol": "ITC",
         "price": 381.97,
         "prediction": "HOLD",
         "expected_return_%": -0.2,
-        "reliability_score": 47.3,
+        "reliability_score": 47.2,
         "confidence_%": 52,
-        "sentiment_score": -0.016
+        "sentiment_score": -0.036
+      }
+    ]
+  },
+  {
+    "date": "2026-09-07",
+    "timestamp": "2026-09-07T15:14:51.363998",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 2.1,
+        "reliability_score": 70.7,
+        "confidence_%": 87,
+        "sentiment_score": 0.218
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 3.8,
+        "reliability_score": 57.5,
+        "confidence_%": 81,
+        "sentiment_score": -0.087
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 57.2,
+        "confidence_%": 52,
+        "sentiment_score": 0.016
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 51.6,
+        "confidence_%": 53,
+        "sentiment_score": 0.071
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 47.2,
+        "confidence_%": 52,
+        "sentiment_score": -0.025
       }
     ]
   },

@@ -594,12 +594,12 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     add_h1("VII", "Discussion")
     add_body_p(
         "Addressing the research questions systematically:\n"
-        "• RQ1: Multi-modal hybrid models deliver balanced performance across diverse market conditions. While pure Transformers achieved higher Sharpe in trending periods, "
-        "the Multi-Input Hybrid achieved the highest cumulative return (+11.20%) and highest trade win rate in model comparisons (54.22%).\n"
-        "• RQ2: Decoupled late fusion provides the decisive architectural breakthrough (+23.54% return delta). Pre-trade news sentiment provides a positive boost to basic models, "
-        "but its contribution in multi-modal hybrid networks is nuanced; technical indicators already capture primary momentum, and unstructured headlines can introduce noise.\n"
-        "• RQ3: Walk-forward validation across 9 folds confirmed steady predictive accuracy (mean 51.76%, SD 3.96%), providing evidence that the model's predictive performance is not confined to a single evaluation period.\n"
-        "• RQ4 & Protocol Distinction: Notice the methodological distinction between Table II and Table IV: Table II reflects a standardized, unmanaged 5-day fixed holding benchmark across all seven models (+11.20% return, 0.452 Sharpe). "
+        "• RQ1: Multi-modal hybrid models deliver balanced performance across diverse market conditions. While pure Transformers achieved higher Sharpe in trending periods (0.732 vs. 0.452), "
+        "the Multi-Input Hybrid achieved the highest cumulative return (+11.20%) and highest trade win rate in model comparisons (54.22%). However, no single model universally dominates every metric.\n"
+        "• RQ2: Decoupled late fusion provides the decisive architectural breakthrough (+23.54% return delta). Pre-trade news sentiment provides a positive boost to basic models (+1.57% accuracy), "
+        "but its contribution in multi-modal hybrid networks is nuanced; technical indicators already capture primary momentum, and unstructured headlines can introduce noise during consolidation.\n"
+        "• RQ3: Walk-forward validation across 9 folds confirmed steady predictive accuracy (mean 51.76%, SD 3.96%), verifying predictive stability across consecutive chronological market regimes.\n"
+        "• RQ4 & Protocol Distinction: Methodological distinction between Table II and Table IV is paramount: Table II reflects a standardized, unmanaged 5-day fixed holding benchmark across all seven models (+11.20% return, 0.452 Sharpe). "
         "In contrast, Table IV evaluates the hybrid within the full quantitative execution engine incorporating asymmetric risk controls (cutting losses at -6.0% and locking gains at +12.0%), "
         "which curtails downside drift and elevates net return to +18.22% and Sharpe to 1.37 under 0.10% transaction friction."
     )
@@ -633,21 +633,21 @@ def build_manuscript_docx(output_path, font_scale=1.0, fig_scale=1.0):
     # -------------------------------------------------------------
     add_h1("", "References")
     refs = [
-        '[1] E. F. Fama, "Efficient capital markets: A review of theory and empirical work," The Journal of Finance, vol. 25, no. 2, pp. 383-417, 1970.',
-        '[2] S. Hochreiter and J. Schmidhuber, "Long short-term memory," Neural Computation, vol. 9, no. 8, pp. 1735-1780, 1997.',
-        '[3] K. Cho, B. Van Merriënboer, C. Gulcehre, et al., "Learning phrase representations using RNN encoder-decoder for statistical machine translation," arXiv:1406.1078, 2014.',
-        '[4] T. Fischer and C. Krauss, "Deep learning with long short-term memory networks for financial market predictions," European Journal of Operational Research, vol. 270, no. 2, pp. 654-669, 2018.',
+        '[1] E. F. Fama, "Efficient capital markets: A review of theory and empirical work," The Journal of Finance, vol. 25, no. 2, pp. 383-417, 1970. doi: 10.2307/2325486.',
+        '[2] S. Hochreiter and J. Schmidhuber, "Long short-term memory," Neural Computation, vol. 9, no. 8, pp. 1735-1780, 1997. doi: 10.1162/neco.1997.9.8.1735.',
+        '[3] K. Cho, B. Van Merriënboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk, and Y. Bengio, "Learning phrase representations using RNN encoder-decoder for statistical machine translation," in Proc. EMNLP, pp. 1724-1734, 2014. doi: 10.3115/v1/D14-1179.',
+        '[4] T. Fischer and C. Krauss, "Deep learning with long short-term memory networks for financial market predictions," European Journal of Operational Research, vol. 270, no. 2, pp. 654-669, 2018. doi: 10.1016/j.ejor.2017.11.027.',
         '[5] A. Vaswani, N. Shazeer, N. Parmar, et al., "Attention is all you need," in Advances in Neural Information Processing Systems (NeurIPS), vol. 30, pp. 5998-6008, 2017.',
-        '[6] G. Ding and L. Qin, "Study on the prediction of stock price based on the attention mechanism of LSTM," IEEE Access, vol. 8, pp. 90722-90731, 2020.',
-        '[7] F. Feng, H. Chen, X. He, et al., "Enhancing stock movement prediction with adversarial training," in Proc. 28th IJCAI, pp. 5843-5849, 2019.',
-        '[8] O. B. Sezer, M. U. Gudelek, and A. M. Ozbayoglu, "Financial time series forecasting with deep learning: A systematic literature review: 2005–2019," Applied Soft Computing, vol. 90, p. 106181, 2020.',
-        '[9] J. Bollen, H. Mao, and X. Zeng, "Twitter mood predicts the stock market," Journal of Computational Science, vol. 2, no. 1, pp. 1-8, 2011.',
-        '[10] T. Loughran and B. McDonald, "When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks," The Journal of Finance, vol. 66, no. 1, pp. 35-65, 2011.',
+        '[6] G. Ding and L. Qin, "Study on the prediction of stock price based on the attention mechanism of LSTM," IEEE Access, vol. 8, pp. 90722-90731, 2020. doi: 10.1109/ACCESS.2020.2994206.',
+        '[7] F. Feng, H. Chen, X. He, et al., "Enhancing stock movement prediction with adversarial training," in Proc. 28th IJCAI, pp. 5843-5849, 2019. doi: 10.24963/ijcai.2019/810.',
+        '[8] O. B. Sezer, M. U. Gudelek, and A. M. Ozbayoglu, "Financial time series forecasting with deep learning: A systematic literature review: 2005–2019," Applied Soft Computing, vol. 90, p. 106181, 2020. doi: 10.1016/j.asoc.2020.106181.',
+        '[9] J. Bollen, H. Mao, and X. Zeng, "Twitter mood predicts the stock market," Journal of Computational Science, vol. 2, no. 1, pp. 1-8, 2011. doi: 10.1016/j.jocs.2010.12.007.',
+        '[10] T. Loughran and B. McDonald, "When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks," The Journal of Finance, vol. 66, no. 1, pp. 35-65, 2011. doi: 10.1111/j.1540-6261.2010.01625.x.',
         '[11] D. Araci, "FinBERT: Financial sentiment analysis with pre-trained language models," arXiv:1908.10063, 2019.',
         '[12] M. Lopez de Prado, Advances in Financial Machine Learning. John Wiley & Sons, 2018.',
-        '[13] H. Markowitz, "Portfolio selection," The Journal of Finance, vol. 7, no. 1, pp. 77-91, 1952.',
-        '[14] W. F. Sharpe, "Mutual fund performance," The Journal of Business, vol. 39, no. 1, pp. 119-138, 1966.',
-        '[15] F. A. Sortino and L. N. Price, "Performance measurement in a downside risk framework," The Journal of Investing, vol. 3, no. 3, pp. 59-64, 1994.'
+        '[13] H. Markowitz, "Portfolio selection," The Journal of Finance, vol. 7, no. 1, pp. 77-91, 1952. doi: 10.1111/j.1540-6261.1952.tb01525.x.',
+        '[14] W. F. Sharpe, "Mutual fund performance," The Journal of Business, vol. 39, no. 1, pp. 119-138, 1966. doi: 10.1086/294846.',
+        '[15] F. A. Sortino and L. N. Price, "Performance measurement in a downside risk framework," The Journal of Investing, vol. 3, no. 3, pp. 59-64, 1994. doi: 10.3905/joi.3.3.59.'
     ]
     for r_str in refs:
         p_r = doc.add_paragraph()
@@ -694,6 +694,8 @@ def main():
     target_pdf = project_root / 'IC_AIMLC_FINAL_CORRECTED_IEEE.pdf'
     paper_docx = project_root / 'research' / 'paper' / 'IC_AIMLC_FINAL_CORRECTED_IEEE.docx'
     paper_pdf = project_root / 'research' / 'paper' / 'IC_AIMLC_FINAL_CORRECTED_IEEE.pdf'
+    manuscript_docx = project_root / 'research' / 'paper' / 'manuscript.docx'
+    manuscript_pdf = project_root / 'research' / 'paper' / 'manuscript.pdf'
 
     print("=================================================================")
     print("BUILDING IEEE CONFERENCE MANUSCRIPT (STRICT MAX 6 PAGES)")
@@ -719,7 +721,9 @@ def main():
                 print(f"[SUCCESS] Target achieved: {pages} pages!")
                 break
 
-    # Synchronize root PDF
+    # Synchronize all output copies
+    shutil.copyfile(target_docx, manuscript_docx)
+    print(f"[SUCCESS] Synchronized manuscript docx at {manuscript_docx}")
     try:
         shutil.copyfile(paper_pdf, target_pdf)
         print(f"[SUCCESS] Synchronized root copy at {target_pdf}")
@@ -727,6 +731,11 @@ def main():
         alt = project_root / 'IC_AIMLC_FINAL_CORRECTED_IEEE_REVISED.pdf'
         shutil.copyfile(paper_pdf, alt)
         print(f"[NOTICE] Root PDF was locked by viewer. Saved latest revision to {alt}")
+    try:
+        shutil.copyfile(paper_pdf, manuscript_pdf)
+        print(f"[SUCCESS] Synchronized manuscript pdf at {manuscript_pdf}")
+    except PermissionError:
+        print(f"[NOTICE] manuscript.pdf was locked by viewer.")
 
     print("=================================================================")
     print(f"FINAL SUBMISSION STATUS: PAGE COUNT = {pages} (STRICT <= 6 PAGES)")
