@@ -54,6 +54,7 @@ class BacktestEngine:
                     continue
                     
                 current_price = stock_data[sym].loc[date, 'Close']
+                pos['trading_days'] = pos.get('trading_days', 0) + 1
                 
                 # Stop loss check
                 pnl_pct = (current_price - pos['entry_price']) / pos['entry_price']
@@ -61,9 +62,8 @@ class BacktestEngine:
                     symbols_to_close.append((sym, 'stop_loss'))
                     continue
                     
-                # Holding period exit
-                days_held = (date - pos['entry_date']).days
-                if days_held >= hold_days:
+                # Holding period exit (strictly trading sessions, not calendar days)
+                if pos['trading_days'] >= hold_days:
                     symbols_to_close.append((sym, 'hold_exit'))
                     
             # Execute exits
@@ -142,7 +142,8 @@ class BacktestEngine:
             'entry_price': exec_price,
             'entry_date': date,
             'entry_cost': cost,
-            'confidence': confidence
+            'confidence': confidence,
+            'trading_days': 0
         }
         
     def _close_position(self, symbol, date, stock_data, reason):

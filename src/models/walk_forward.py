@@ -45,11 +45,13 @@ def run_walk_forward_validation(df: pd.DataFrame, num_folds: int = 3, transactio
         test_dates = [str(d.date()) if hasattr(d, 'date') else str(d) for d in data['dates_test']]
         date_range = f"{test_dates[0]} to {test_dates[-1]}" if test_dates else "N/A"
         
-        # Train Hybrid architecture
+        # Train Hybrid architecture deterministically per fold
+        torch.manual_seed(42 + idx)
+        np.random.seed(42 + idx)
         model = HybridModel(seq_features=data['seq_features'], tab_features=data['tab_features'], hidden_dim=40)
         train_torch_model(model, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=12, is_hybrid=True, X_tab_train=data['X_tab_train'])
         
-        with torch.no_grad():
+        with torch.inference_mode():
             p_ret, p_dir, _ = model(torch.FloatTensor(data['X_seq_test']), torch.FloatTensor(data['X_tab_test']))
             
         m = compute_model_metrics(data['y_ret_test'], data['y_dir_test'], p_ret.numpy(), torch.sigmoid(p_dir).numpy(), transaction_cost)
@@ -66,7 +68,7 @@ def run_walk_forward_validation(df: pd.DataFrame, num_folds: int = 3, transactio
     returns = [f['total_return_%'] for f in fold_results]
     
     mean_acc = float(np.mean(accs))
-    std_acc = float(np.std(accs))
+    std_acc = float(np.std(accs, ddof=1)) if len(accs) > 1 else 0.0
     mean_sharpe = float(np.mean(sharpes))
     
     # Stability ratio (inverse coefficient of variation)

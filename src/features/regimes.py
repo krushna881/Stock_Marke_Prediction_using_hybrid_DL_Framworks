@@ -13,7 +13,7 @@ def detect_market_regime(bench_df: pd.DataFrame) -> pd.DataFrame:
     ema_200 = close.ewm(span=200, adjust=False).mean()
     
     # Volatility bounds
-    daily_ret = close.pct_change()
+    daily_ret = close.pct_change(fill_method=None)
     vol_21 = daily_ret.rolling(21).std() * np.sqrt(252)
     
     # Regime Logic
@@ -35,13 +35,13 @@ def add_relative_strength(stock_df: pd.DataFrame, bench_regime: pd.DataFrame) ->
     df = stock_df.join(bench_regime, how='left')
     
     # Relative strength: Stock Return - Benchmark Return
-    stock_ret = df['Close'].pct_change(21)
-    bench_ret = df['Bench_Close'].pct_change(21)
+    stock_ret = df['Close'].pct_change(21, fill_method=None)
+    bench_ret = df['Bench_Close'].pct_change(21, fill_method=None)
     df['RS_21d'] = stock_ret - bench_ret
     
     # 63d Beta estimation
-    stock_1d = df['Close'].pct_change()
-    bench_1d = df['Bench_Close'].pct_change()
+    stock_1d = df['Close'].pct_change(fill_method=None)
+    bench_1d = df['Bench_Close'].pct_change(fill_method=None)
     
     cov = stock_1d.rolling(63).cov(bench_1d)
     var = bench_1d.rolling(63).var()

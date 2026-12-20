@@ -25,7 +25,7 @@ def run_robustness_test(df: pd.DataFrame, train_ratio: float = 0.8) -> dict:
     model = HybridModel(seq_features=data['seq_features'], tab_features=data['tab_features'], hidden_dim=40)
     train_torch_model(model, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14, is_hybrid=True, X_tab_train=data['X_tab_train'])
 
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret, p_dir, _ = model(torch.FloatTensor(data['X_seq_test']), torch.FloatTensor(data['X_tab_test']))
     pred_ret = p_ret.numpy()
     pred_prob = torch.sigmoid(p_dir).numpy()
@@ -40,10 +40,12 @@ def run_robustness_test(df: pd.DataFrame, train_ratio: float = 0.8) -> dict:
         cost_tests.append({
             'fee_label': f"{fee * 100:.2f}%",
             'fee_value': fee,
+            'directional_accuracy_%': m_fee['directional_accuracy_%'],
             'total_return_%': m_fee['total_return_%'],
             'sharpe_ratio': m_fee['sharpe_ratio'],
             'profit_factor': m_fee['profit_factor'],
-            'win_rate_%': m_fee['win_rate_%']
+            'win_rate_%': m_fee['win_rate_%'],
+            'max_drawdown_%': m_fee['max_drawdown_%'],
         })
 
     # ------------------------------------------------------------------
@@ -52,35 +54,52 @@ def run_robustness_test(df: pd.DataFrame, train_ratio: float = 0.8) -> dict:
     thresholds = [0.45, 0.50, 0.55]
     threshold_tests = []
     for thresh in thresholds:
-        custom_prob = (pred_prob >= thresh).astype(float)
-        m_th = compute_model_metrics(data['y_ret_test'], data['y_dir_test'], pred_ret, custom_prob, transaction_cost=0.001)
+        m_th = compute_model_metrics(
+            data['y_ret_test'], data['y_dir_test'], pred_ret, pred_prob,
+            transaction_cost=0.001, signal_threshold=thresh
+        )
         threshold_tests.append({
             'threshold': thresh,
+            'accuracy_%': m_th['accuracy_%'],
             'directional_accuracy_%': m_th['directional_accuracy_%'],
             'win_rate_%': m_th['win_rate_%'],
             'total_return_%': m_th['total_return_%'],
             'sharpe_ratio': m_th['sharpe_ratio'],
+            'max_drawdown_%': m_th['max_drawdown_%'],
             'signals': m_th['num_signals']
         })
 
     # ------------------------------------------------------------------
-    # 3. Market Regime Stress Test (Sub-sampling test periods by market state)
+    # 3. Market Regime Stress Test (Causal Market State Segmentation — Zero Future Leakage)
     # ------------------------------------------------------------------
-    # Segment test set by market momentum
-    test_ret = data['y_ret_test']
-    median_ret = np.median(test_ret)
-    
-    bull_mask = test_ret > 0.01
-    bear_mask = test_ret < -0.01
+    mkt_bull = data.get('mkt_bull_test', np.ones(len(pred_prob)))
+    ret_21d = data.get('ret_21d_test', np.zeros(len(pred_prob)))
+
+    bull_mask = (mkt_bull == 1) & (ret_21d > 0.01)
+    bear_mask = (mkt_bull == 0)
     sideways_mask = ~(bull_mask | bear_mask)
 
     def eval_subset(mask, name):
-        if np.sum(mask) < 5:
-            return {'regime': name, 'samples': int(np.sum(mask)), 'accuracy_%': 50.0, 'sharpe': 0.0}
-        sub_dir = data['y_dir_test'][mask]
-        sub_pred_dir = (pred_prob[mask] >= 0.5).astype(int)
-        acc = float(np.mean(sub_dir == sub_pred_dir) * 100)
-        return {'regime': name, 'samples': int(np.sum(mask)), 'accuracy_%': round(acc, 1)}
+        n_sub = int(np.sum(mask))
+        if n_sub < 5:
+            return {
+                'regime': name, 'samples': n_sub, 'accuracy_%': 50.0,
+                'total_return_%': 0.0, 'sharpe': 0.0, 'win_rate_%': 0.0
+            }
+        m_sub = compute_model_metrics(
+            data['y_ret_test'][mask], data['y_dir_test'][mask],
+            pred_ret[mask], pred_prob[mask], transaction_cost=0.001
+        )
+        return {
+            'regime': name,
+            'samples': n_sub,
+            'accuracy_%': m_sub['accuracy_%'],
+            'directional_accuracy_%': m_sub['directional_accuracy_%'],
+            'total_return_%': m_sub['total_return_%'],
+            'sharpe': m_sub['sharpe_ratio'],
+            'win_rate_%': m_sub['win_rate_%'],
+            'max_drawdown_%': m_sub['max_drawdown_%']
+        }
 
     regimes = [
         eval_subset(bull_mask, 'Bull Market Regime'),

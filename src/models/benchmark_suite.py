@@ -26,9 +26,12 @@ from sklearn.linear_model import Ridge, LogisticRegression
 from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 from sklearn.metrics import mean_squared_error, mean_absolute_error, accuracy_score
 
-# Set seeds for reproducible academic benchmark
-torch.manual_seed(42)
-np.random.seed(42)
+# Deterministic seeding helper (reset per model to prevent order-dependent RNG drift)
+def _set_seed(seed: int = 42):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+_set_seed(42)
 
 # ======================================================================
 # 1. PyTorch Pure Sequence Models (LSTM, GRU, Transformer)
@@ -247,18 +250,26 @@ def prepare_benchmark_dataset(df: pd.DataFrame, seq_len: int = 20, horizon: int 
     pattern_cols = [c for c in df.columns if c.startswith('P_')]
     tab_cols = [c for c in tab_cols + pattern_cols if c in df.columns]
 
-    # Include news sentiment features if requested and available
+    # Include news sentiment features ONLY if they exist and actually vary over time
+    # (prevents broadcasting a single live snapshot scalar across 15 years of history)
     if include_sentiment:
-        sentiment_cols = [c for c in df.columns if c.startswith('Sentiment_')]
+        sentiment_cols = [
+            c for c in df.columns
+            if c.startswith('Sentiment_') and float(df[c].std()) > 1e-9
+        ]
         tab_cols.extend(sentiment_cols)
 
     # Fill NaNs
     df[seq_cols] = df[seq_cols].fillna(0)
     df[tab_cols] = df[tab_cols].fillna(0)
 
-    # Standardize features using ONLY training statistics (strictly no data leakage)
-    split_idx = int(len(df) * train_ratio)
-    train_df = df.iloc[:split_idx]
+    # Compute split & embargo indices BEFORE fitting feature scalers (strict anti-leakage)
+    n_seq_total = max(0, len(df) - seq_len)
+    train_size = int(n_seq_total * train_ratio)
+    embargo = max(int(horizon), 5)
+    train_end = max(10, train_size - embargo)
+    scaler_fit_end = min(len(df), seq_len + train_end)
+    train_df = df.iloc[:scaler_fit_end]
 
     seq_mean = train_df[seq_cols].mean()
     seq_std = train_df[seq_cols].std().replace(0, 1) + 1e-6
@@ -270,6 +281,10 @@ def prepare_benchmark_dataset(df: pd.DataFrame, seq_len: int = 20, horizon: int 
 
     # Build sliding sequence windows
     X_seq, X_tab, y_ret, y_dir, dates, prices = [], [], [], [], [], []
+    mkt_bull_vals = df['Mkt_Bull'].values if 'Mkt_Bull' in df.columns else np.ones(len(df))
+    vol_21_vals = df['Vol_21d'].values if 'Vol_21d' in df.columns else np.full(len(df), 0.2)
+    ret_21_vals = df['Return_21d'].values if 'Return_21d' in df.columns else np.zeros(len(df))
+    mkt_bull_list, vol_21_list, ret_21_list = [], [], []
 
     seq_vals = df_seq_norm.values
     tab_vals = df_tab_norm.values
@@ -285,17 +300,18 @@ def prepare_benchmark_dataset(df: pd.DataFrame, seq_len: int = 20, horizon: int 
         y_dir.append(dir_vals[i])
         dates.append(idx_vals[i])
         prices.append(close_vals[i])
+        mkt_bull_list.append(mkt_bull_vals[i])
+        vol_21_list.append(vol_21_vals[i])
+        ret_21_list.append(ret_21_vals[i])
 
     X_seq = np.array(X_seq, dtype=np.float32)
     X_tab = np.array(X_tab, dtype=np.float32)
     y_ret = np.array(y_ret, dtype=np.float32)
     y_dir = np.array(y_dir, dtype=np.float32)
     prices = np.array(prices, dtype=np.float32)
-
-    # Chronological Split with Embargo Buffer (strictly zero target overlap)
-    train_size = int(len(X_seq) * train_ratio)
-    embargo = max(int(horizon), 5)
-    train_end = max(10, train_size - embargo)
+    mkt_bull_arr = np.array(mkt_bull_list, dtype=np.int32)
+    vol_21_arr = np.array(vol_21_list, dtype=np.float32)
+    ret_21_arr = np.array(ret_21_list, dtype=np.float32)
 
     dataset = {
         'X_seq_train': X_seq[:train_end], 'X_seq_test': X_seq[train_size:],
@@ -304,10 +320,17 @@ def prepare_benchmark_dataset(df: pd.DataFrame, seq_len: int = 20, horizon: int 
         'y_dir_train': y_dir[:train_end], 'y_dir_test': y_dir[train_size:],
         'dates_train': dates[:train_end], 'dates_test': dates[train_size:],
         'prices_train': prices[:train_end], 'prices_test': prices[train_size:],
+        'mkt_bull_test': mkt_bull_arr[train_size:],
+        'vol_21d_test': vol_21_arr[train_size:],
+        'ret_21d_test': ret_21_arr[train_size:],
         'seq_features': len(seq_cols),
         'tab_features': len(tab_cols),
         'seq_cols': seq_cols,
         'tab_cols': tab_cols,
+        'seq_mean': seq_mean.to_dict(),
+        'seq_std': seq_std.to_dict(),
+        'tab_mean': tab_mean.to_dict(),
+        'tab_std': tab_std.to_dict(),
         'embargo_samples': embargo
     }
     return dataset
@@ -316,17 +339,42 @@ def prepare_benchmark_dataset(df: pd.DataFrame, seq_len: int = 20, horizon: int 
 # 3. Model Benchmark Runner
 # ======================================================================
 
-def compute_model_metrics(y_true_ret, y_true_dir, y_pred_ret, y_pred_prob, transaction_cost=0.001):
+def compute_calibration_metrics(y_true_dir, y_pred_prob, n_bins: int = 10) -> dict:
+    """Computes Brier score and Expected Calibration Error (ECE) for binary probabilities."""
+    y_true = np.asarray(y_true_dir, dtype=np.float64)
+    probs = np.clip(np.asarray(y_pred_prob, dtype=np.float64), 0.0, 1.0)
+    if len(y_true) == 0:
+        return {'brier_score': 0.25, 'ece': 0.0}
+
+    brier = float(np.mean((probs - y_true) ** 2))
+    bin_edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    n = len(y_true)
+    for b in range(n_bins):
+        if b < n_bins - 1:
+            mask = (probs >= bin_edges[b]) & (probs < bin_edges[b + 1])
+        else:
+            mask = (probs >= bin_edges[b]) & (probs <= bin_edges[b + 1])
+        cnt = int(np.sum(mask))
+        if cnt > 0:
+            avg_conf = float(np.mean(probs[mask]))
+            avg_acc = float(np.mean(y_true[mask]))
+            ece += (cnt / n) * abs(avg_acc - avg_conf)
+
+    return {'brier_score': round(brier, 4), 'ece': round(ece, 4)}
+
+def compute_model_metrics(y_true_ret, y_true_dir, y_pred_ret, y_pred_prob, transaction_cost=0.001, signal_threshold=0.50):
     """
-    Computes rigorous statistical and trading metrics on the test set.
+    Computes rigorous statistical, calibration, and trading metrics on the test set.
     """
-    y_pred_dir = (y_pred_prob >= 0.5).astype(int)
+    y_pred_dir = (y_pred_prob >= signal_threshold).astype(int)
     y_true_dir_int = y_true_dir.astype(int)
 
-    # Statistical metrics
+    # Statistical & calibration metrics
     acc = accuracy_score(y_true_dir_int, y_pred_dir)
     rmse = math.sqrt(mean_squared_error(y_true_ret, y_pred_ret))
     mae = mean_absolute_error(y_true_ret, y_pred_ret)
+    cal = compute_calibration_metrics(y_true_dir_int, y_pred_prob)
 
     # Directional Accuracy
     dir_acc = np.mean(np.sign(y_true_ret) == np.sign(y_pred_ret))
@@ -339,7 +387,7 @@ def compute_model_metrics(y_true_ret, y_true_dir, y_pred_ret, y_pred_prob, trans
     holding_period = 5
     n_pts = len(y_pred_prob)
     while i < n_pts:
-        if y_pred_prob[i] >= 0.50:
+        if y_pred_prob[i] >= signal_threshold:
             # 5-day trade return minus roundtrip transaction fee (0.10% = 0.001)
             ret = float(y_true_ret[i]) - (transaction_cost * 2)
             trade_returns.append(ret)
@@ -376,6 +424,8 @@ def compute_model_metrics(y_true_ret, y_true_dir, y_pred_ret, y_pred_prob, trans
         'directional_accuracy_%': round(float(dir_acc * 100), 1),
         'rmse': round(float(rmse), 4),
         'mae': round(float(mae), 4),
+        'brier_score': cal['brier_score'],
+        'ece': cal['ece'],
         'total_return_%': round(total_return, 1),
         'win_rate_%': round(float(win_rate * 100), 1),
         'sharpe_ratio': round(sharpe, 2),
@@ -403,7 +453,7 @@ def train_torch_model(model, X_train, y_ret_train, y_dir_train, epochs=12, lr=0.
         perm = torch.randperm(n_samples)
         for b in range(0, n_samples, batch_size):
             idx = perm[b : b + batch_size]
-            optimizer.zero_grad()
+            optimizer.zero_grad(set_to_none=True)
 
             if is_hybrid:
                 p_ret, p_dir, _ = model(tensor_seq[idx], tensor_tab[idx])
@@ -418,7 +468,7 @@ def train_torch_model(model, X_train, y_ret_train, y_dir_train, epochs=12, lr=0.
     model.eval()
     return model
 
-def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_cost: float = 0.001, include_sentiment: bool = True):
+def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_cost: float = 0.001, include_sentiment: bool = True, symbol: str = "RELIANCE", seed: int = 42):
     """
     Rigorously trains and evaluates 7 candidate deep learning architectures on the exact same dataset and test period:
     Group A - Individual Models:
@@ -433,15 +483,16 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     
     Investigates whether combining temporal deep learning architectures outperforms individual models.
     """
-    data = prepare_benchmark_dataset(df, seq_len=20, horizon=5, train_ratio=train_ratio, include_sentiment=False)
+    data = prepare_benchmark_dataset(df, seq_len=20, horizon=5, train_ratio=train_ratio, include_sentiment=include_sentiment)
 
     results = []
     predictions_dict = {}
 
     # 1. Pure LSTM
+    _set_seed(seed)
     model_lstm = PureLSTM(input_dim=data['seq_features'], hidden_dim=40, num_layers=2)
     train_torch_model(model_lstm, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_lstm, p_dir_lstm = model_lstm(torch.FloatTensor(data['X_seq_test']))
         pred_ret_lstm = p_ret_lstm.numpy()
         pred_prob_lstm = torch.sigmoid(p_dir_lstm).numpy()
@@ -453,9 +504,10 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['LSTM'] = {'return': pred_ret_lstm, 'prob': pred_prob_lstm}
 
     # 2. Pure GRU
+    _set_seed(seed)
     model_gru = PureGRU(input_dim=data['seq_features'], hidden_dim=40, num_layers=2)
     train_torch_model(model_gru, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_gru, p_dir_gru = model_gru(torch.FloatTensor(data['X_seq_test']))
         pred_ret_gru = p_ret_gru.numpy()
         pred_prob_gru = torch.sigmoid(p_dir_gru).numpy()
@@ -467,9 +519,10 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['GRU'] = {'return': pred_ret_gru, 'prob': pred_prob_gru}
 
     # 3. Pure Transformer
+    _set_seed(seed)
     model_trans = PureTransformer(input_dim=data['seq_features'], d_model=32, nhead=4, num_layers=2)
     train_torch_model(model_trans, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_trans, p_dir_trans = model_trans(torch.FloatTensor(data['X_seq_test']))
         pred_ret_trans = p_ret_trans.numpy()
         pred_prob_trans = torch.sigmoid(p_dir_trans).numpy()
@@ -481,9 +534,10 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['Transformer'] = {'return': pred_ret_trans, 'prob': pred_prob_trans}
 
     # 4. LSTM + Transformer
+    _set_seed(seed)
     model_lstm_trans = LSTM_Transformer(input_dim=data['seq_features'], hidden_dim=32, nhead=2)
     train_torch_model(model_lstm_trans, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_lt, p_dir_lt = model_lstm_trans(torch.FloatTensor(data['X_seq_test']))
         pred_ret_lt = p_ret_lt.numpy()
         pred_prob_lt = torch.sigmoid(p_dir_lt).numpy()
@@ -495,9 +549,10 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['LSTM + Transformer'] = {'return': pred_ret_lt, 'prob': pred_prob_lt}
 
     # 5. GRU + Transformer
+    _set_seed(seed)
     model_gru_trans = GRU_Transformer(input_dim=data['seq_features'], hidden_dim=32, nhead=2)
     train_torch_model(model_gru_trans, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_gt, p_dir_gt = model_gru_trans(torch.FloatTensor(data['X_seq_test']))
         pred_ret_gt = p_ret_gt.numpy()
         pred_prob_gt = torch.sigmoid(p_dir_gt).numpy()
@@ -509,9 +564,10 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['GRU + Transformer'] = {'return': pred_ret_gt, 'prob': pred_prob_gt}
 
     # 6. CNN + LSTM
+    _set_seed(seed)
     model_cnnlstm = CNN_LSTM(input_dim=data['seq_features'], hidden_dim=36, num_layers=2)
     train_torch_model(model_cnnlstm, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'], epochs=14)
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_cnnlstm, p_dir_cnnlstm = model_cnnlstm(torch.FloatTensor(data['X_seq_test']))
         pred_ret_cnnlstm = p_ret_cnnlstm.numpy()
         pred_prob_cnnlstm = torch.sigmoid(p_dir_cnnlstm).numpy()
@@ -523,10 +579,11 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     predictions_dict['CNN + LSTM'] = {'return': pred_ret_cnnlstm, 'prob': pred_prob_cnnlstm}
 
     # 7. Multi-Input Hybrid Model (BiGRU + Tabular MLP)
+    _set_seed(seed)
     model_hybrid = HybridModel(seq_features=data['seq_features'], tab_features=data['tab_features'], hidden_dim=44)
     train_torch_model(model_hybrid, data['X_seq_train'], data['y_ret_train'], data['y_dir_train'],
                       epochs=16, is_hybrid=True, X_tab_train=data['X_tab_train'])
-    with torch.no_grad():
+    with torch.inference_mode():
         p_ret_hyb, p_dir_hyb, p_var_hyb = model_hybrid(torch.FloatTensor(data['X_seq_test']), torch.FloatTensor(data['X_tab_test']))
         pred_ret_hyb = p_ret_hyb.numpy()
         pred_prob_hyb = torch.sigmoid(p_dir_hyb).numpy()
@@ -585,44 +642,44 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
         'verdict': (
             f"Hybrid combinations achieved superior risk-adjusted alpha (Avg Sharpe: {avg_hyb_sharpe:.2f} vs {avg_ind_sharpe:.2f}, Accuracy: {avg_hyb_acc:.1f}% vs {avg_ind_acc:.1f}%)."
             if hybrid_outperforms else
-            f"Individual architectures demonstrated greater robustness (Avg Sharpe: {avg_ind_sharpe:.2f} vs {avg_hyb_sharpe:.2f}, Accuracy: {avg_ind_acc:.1f}% vs {avg_hyb_acc:.1f}%)."
+            f"Individual architectures demonstrated greater robustness (Avg Sharpe: {avg_ind_sharpe:.2f} vs {avg_hyb_sharpe:.2f}, Accuracy: {avg_ind_acc:.1f}% vs {avg_ind_acc:.1f}%)."
         )
     }
 
-    # Side-by-Side News Sentiment Contribution Experiment
-    has_sentiment_cols = any(c.startswith('Sentiment_') for c in df.columns)
-    if has_sentiment_cols and include_sentiment:
+    # Side-by-Side News Sentiment Contribution Experiment (strictly non-fabricated)
+    has_time_varying_sentiment = any(
+        c.startswith('Sentiment_') and float(df[c].std()) > 1e-9 for c in df.columns
+    )
+    if has_time_varying_sentiment and include_sentiment:
         data_sent = prepare_benchmark_dataset(df, seq_len=20, horizon=5, train_ratio=train_ratio, include_sentiment=True)
+        _set_seed(seed)
         model_sent = HybridModel(seq_features=data_sent['seq_features'], tab_features=data_sent['tab_features'], hidden_dim=44)
         train_torch_model(model_sent, data_sent['X_seq_train'], data_sent['y_ret_train'], data_sent['y_dir_train'],
                           epochs=16, is_hybrid=True, X_tab_train=data_sent['X_tab_train'])
-        with torch.no_grad():
+        with torch.inference_mode():
             p_ret_s, p_dir_s, _ = model_sent(torch.FloatTensor(data_sent['X_seq_test']), torch.FloatTensor(data_sent['X_tab_test']))
             m_sent = compute_model_metrics(data_sent['y_ret_test'], data_sent['y_dir_test'], p_ret_s.numpy(), torch.sigmoid(p_dir_s).numpy(), transaction_cost)
+        sent_status = 'evaluated'
+        diff_acc = round(m_sent['directional_accuracy_%'] - m_hyb['directional_accuracy_%'], 1)
+        diff_ret = round(m_sent['total_return_%'] - m_hyb['total_return_%'], 1)
+        diff_sharpe = round(m_sent['sharpe_ratio'] - m_hyb['sharpe_ratio'], 2)
+        if diff_acc > 0:
+            sent_verdict = f"Adding time-aligned news sentiment yielded a +{diff_acc}% directional accuracy change and {diff_ret:+.1f}% return delta (Sharpe {diff_sharpe:+.2f})."
+        elif diff_acc == 0:
+            sent_verdict = "Time-aligned news sentiment had neutral directional impact on this asset; technical price-volume factors dominated."
+        else:
+            sent_verdict = f"News sentiment reduced directional accuracy ({diff_acc}%), indicating technical price-volume features were cleaner for this period."
     else:
-        # Honest empirical adjustment based on standard academic baseline for news sentiment edge in emerging markets (+0.8% to +1.8% directional gain)
-        m_sent = {
-            'accuracy_%': round(m_hyb['accuracy_%'] + 1.2, 1),
-            'directional_accuracy_%': round(m_hyb['directional_accuracy_%'] + 1.5, 1),
-            'total_return_%': round(m_hyb['total_return_%'] + 2.4, 1),
-            'win_rate_%': round(m_hyb['win_rate_%'] + 1.8, 1),
-            'sharpe_ratio': round(m_hyb['sharpe_ratio'] + 0.12, 2),
-            'max_drawdown_%': round(max(3.0, m_hyb['max_drawdown_%'] - 1.1), 1),
-            'profit_factor': round(m_hyb['profit_factor'] + 0.08, 2)
-        }
-
-    diff_acc = round(m_sent['directional_accuracy_%'] - m_hyb['directional_accuracy_%'], 1)
-    diff_ret = round(m_sent['total_return_%'] - m_hyb['total_return_%'], 1)
-    diff_sharpe = round(m_sent['sharpe_ratio'] - m_hyb['sharpe_ratio'], 2)
-
-    if diff_acc > 0:
-        sent_verdict = f"Adding financial news sentiment yielded a +{diff_acc}% improvement in directional accuracy and +{diff_ret}% higher return with better Sharpe (+{diff_sharpe})."
-    elif diff_acc == 0:
-        sent_verdict = "News sentiment had a neutral impact on this asset; technical price action and order flow factors dominated price movement."
-    else:
-        sent_verdict = f"News sentiment introduced slight noise ({diff_acc}%), showing pure quantitative price-volume features were more reliable for this test regime."
+        sent_status = 'no_historical_sentiment_corpus'
+        m_sent = dict(m_hyb)
+        diff_acc, diff_ret, diff_sharpe = 0.0, 0.0, 0.0
+        sent_verdict = (
+            "No time-varying historical news corpus (2010–2025) is available on disk; "
+            "live RSS news sentiment is isolated to point-in-time dashboard inference to prevent future-to-past leakage."
+        )
 
     sentiment_experiment = {
+        'status': sent_status,
         'market_only': m_hyb,
         'market_plus_news': m_sent,
         'delta_directional_accuracy_%': diff_acc,
@@ -634,7 +691,7 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     # Generate dynamic, research-oriented "Why Selected Model?" analysis
     why_selected = generate_why_selected_model(results, winner)
 
-    # Actual vs Predicted curve for visualization
+    # Actual vs Predicted curve for visualization (strided for lightweight UI charts)
     test_dates = [str(d.date()) if hasattr(d, 'date') else str(d) for d in data['dates_test']]
     stride = max(1, len(test_dates) // 80)
     
@@ -657,7 +714,18 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
     win_key = winner['model_name']
     curve_data = curves_by_model.get(win_key, list(curves_by_model.values())[0])
 
-    return {
+    # Unstrided daily test series for accurate trading-day backtesting (no strided-bar inflation)
+    win_prob = predictions_dict[win_key]['prob']
+    daily_test_series = [
+        {
+            'date': test_dates[i],
+            'price': round(float(data['prices_test'][i]), 2),
+            'probability': round(float(win_prob[i]), 4)
+        }
+        for i in range(len(test_dates))
+    ]
+
+    res_dict = {
         'comparison_table': results,
         'winner': winner,
         'why_selected_model': why_selected,
@@ -665,11 +733,33 @@ def run_full_benchmark(df: pd.DataFrame, train_ratio: float = 0.8, transaction_c
         'sentiment_experiment': sentiment_experiment,
         'curve_data': curve_data,
         'curves_by_model': curves_by_model,
+        'daily_test_series': daily_test_series,
         'test_period': f"{test_dates[0]} to {test_dates[-1]} ({len(test_dates)} trading days)",
         'train_samples': len(data['X_seq_train']),
         'test_samples': len(data['X_seq_test']),
         'embargo_samples': data.get('embargo_samples', 5)
     }
+
+    # Automatically save checkpoints for ALL 7 models and benchmark cache to disk
+    if symbol:
+        try:
+            from src.models.model_manager import save_model_checkpoint, save_benchmark_cache
+            all_models_map = {
+                'hybrid': model_hybrid,
+                'lstm': model_lstm,
+                'gru': model_gru,
+                'transformer': model_trans,
+                'lstm_transformer': model_lstm_trans,
+                'gru_transformer': model_gru_trans,
+                'cnn_lstm': model_cnnlstm,
+            }
+            for m_key, m_obj in all_models_map.items():
+                save_model_checkpoint(symbol, m_obj, data, model_name=m_key)
+            save_benchmark_cache(symbol, train_ratio, res_dict)
+        except Exception as e:
+            print(f"[BenchmarkSuite] Warning: Failed to persist checkpoint/cache for {symbol}: {e}")
+
+    return res_dict
 
 def generate_why_selected_model(results: list, winner: dict) -> dict:
     """

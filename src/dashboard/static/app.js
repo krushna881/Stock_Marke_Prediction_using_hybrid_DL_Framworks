@@ -21,6 +21,37 @@ function showSpinner(show, text = "Calculating quantitative models...") {
     }
 }
 
+function showUiToast(message, level = 'error') {
+    let toast = document.getElementById('qd-ui-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'qd-ui-toast';
+        toast.className = 'fixed bottom-4 right-4 z-50 max-w-md px-4 py-3 rounded border font-mono text-xs shadow-lg cursor-pointer transition-opacity';
+        toast.addEventListener('click', () => toast.classList.add('hidden'));
+        document.body.appendChild(toast);
+    }
+    const colors = level === 'error'
+        ? 'bg-[#2a1216] border-[#f23645] text-[#ff8a93]'
+        : (level === 'warn' ? 'bg-[#2a2010] border-[#ff9800] text-[#ffd180]' : 'bg-[#122620] border-[#089981] text-[#6ee7b7]');
+    toast.className = `fixed bottom-4 right-4 z-50 max-w-md px-4 py-3 rounded border font-mono text-xs shadow-lg cursor-pointer transition-opacity ${colors}`;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 6000);
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timer);
+        return res;
+    } catch (err) {
+        clearTimeout(timer);
+        throw err;
+    }
+}
+
 const loadedTabs = { 'tab-overview': true };
 let latestBenchmarkData = null;
 
@@ -94,13 +125,39 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 // ======================================================================
-// Initialization (Fast Startup: No Eager Heavy Model Training)
+// Initialization (Fast Parallel Startup: No Eager Heavy Model Training)
 // ======================================================================
+async function loadHealthStatus() {
+    try {
+        const res = await fetchWithTimeout('/api/health', {}, 10000);
+        if (!res.ok) return;
+        const data = await res.json();
+        const fresh = data.data_freshness || {};
+        const dot = document.getElementById('quick-freshness-dot');
+        const txt = document.getElementById('quick-freshness-text');
+        if (txt && fresh.latest_bar_date) {
+            txt.textContent = fresh.is_stale
+                ? `EOD Archive: ${fresh.latest_bar_date}`
+                : `EOD Fresh: ${fresh.latest_bar_date}`;
+        }
+        if (dot) {
+            dot.className = fresh.is_stale
+                ? 'w-1.5 h-1.5 rounded-full bg-tvamber'
+                : 'w-1.5 h-1.5 rounded-full bg-tvgreen';
+        }
+    } catch (e) {
+        console.warn('Health check unavailable:', e);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        await loadSymbols();
-        await loadOverview();
-        await loadScanHistory();
+        await Promise.allSettled([
+            loadHealthStatus(),
+            loadSymbols(),
+            loadOverview(),
+            loadScanHistory()
+        ]);
     } catch (err) {
         console.error("Initialization error:", err);
     }
@@ -194,7 +251,7 @@ function setupEventListeners() {
             const sym = document.getElementById('comp-symbol-select').value;
             const splitEl = document.getElementById('comp-split-select');
             const ratio = splitEl ? parseFloat(splitEl.value) : 0.8;
-            await runModelComparison(sym, ratio, true);
+            await runModelComparison(sym, ratio, false);
         });
     }
 
@@ -555,15 +612,51 @@ function renderPortfolioEquityChart(curveData) {
 }
 
 // 5. Run Stock Prediction (Tab 2)
+let isPredicting = false;
+
 async function runStockPrediction(symbol = "RELIANCE", model = "Hybrid Deep Learning Model") {
+    if (isPredicting) {
+        console.warn("Prediction already in progress, ignoring duplicate trigger.");
+        return;
+    }
+    isPredicting = true;
+
+    const btnPred = document.getElementById('btn-run-prediction');
+    const originalBtnText = btnPred ? btnPred.textContent : 'Run Analysis';
+    if (btnPred) {
+        btnPred.disabled = true;
+        btnPred.classList.add('opacity-60', 'cursor-not-allowed');
+        btnPred.textContent = 'Running...';
+    }
+
     showSpinner(true, `Running inference on ${symbol} with ${model}...`);
+
+    // Staged progress updates for transparent UX
+    const stage1 = setTimeout(() => {
+        showSpinner(true, `Evaluating features and market indicators for ${symbol}...`);
+    }, 1200);
+    const stage2 = setTimeout(() => {
+        showSpinner(true, `Executing neural network forward pass...`);
+    }, 3000);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 40000); // 40-second safety timeout
+
     try {
         const res = await fetch('/api/stock-prediction', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ symbol: symbol, model: model })
+            body: JSON.stringify({ symbol: symbol, model: model }),
+            signal: controller.signal
         });
-        if (!res.ok) throw new Error("Failed to run prediction");
+        clearTimeout(timeoutId);
+        clearTimeout(stage1);
+        clearTimeout(stage2);
+
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || errData.detail || `Server returned status ${res.status}`);
+        }
         const data = await res.json();
 
         document.getElementById('pred-live-price').textContent = formatINR(data.price);
@@ -574,7 +667,11 @@ async function runStockPrediction(symbol = "RELIANCE", model = "Hybrid Deep Lear
         sigEl.className = data.prediction === 'BUY' ? 'inline-block px-3 py-1 text-base font-bold rounded badge-green'
             : (data.prediction === 'SELL' ? 'inline-block px-3 py-1 text-base font-bold rounded badge-red' : 'inline-block px-3 py-1 text-base font-bold rounded badge-yellow');
 
-        document.getElementById('pred-model-used').textContent = `Model: ${data.selected_model || model}${data.recommended_model === (data.selected_model || model) ? ' ★ Optimal' : ''}`;
+        let modelDesc = `Model: ${data.selected_model || model}${data.recommended_model === (data.selected_model || model) ? ' ★ Optimal' : ''}`;
+        if (data.performance_timings && data.performance_timings.total_elapsed_ms) {
+            modelDesc += ` • ${Math.round(data.performance_timings.total_elapsed_ms)}ms`;
+        }
+        document.getElementById('pred-model-used').textContent = modelDesc;
 
         const retEl = document.getElementById('pred-live-return');
         retEl.textContent = formatPct(data['expected_return_%']);
@@ -604,8 +701,23 @@ async function runStockPrediction(symbol = "RELIANCE", model = "Hybrid Deep Lear
         // Render Curve Chart
         renderPredictionCurveChart(data.curve_data);
     } catch (e) {
+        clearTimeout(timeoutId);
+        clearTimeout(stage1);
+        clearTimeout(stage2);
         console.error("Error in runStockPrediction:", e);
+        showUiToast(
+            e.name === 'AbortError'
+                ? 'Inference timed out after 40 seconds. Please check server status.'
+                : `Prediction failed: ${e.message}`,
+            'error'
+        );
     } finally {
+        if (btnPred) {
+            btnPred.disabled = false;
+            btnPred.classList.remove('opacity-60', 'cursor-not-allowed');
+            btnPred.textContent = originalBtnText;
+        }
+        isPredicting = false;
         showSpinner(false);
     }
 }
@@ -785,6 +897,7 @@ async function runModelComparison(symbol = "RELIANCE", trainRatio = 0.8, refresh
         renderSentimentExperiment(data);
     } catch (e) {
         console.error("Error in runModelComparison:", e);
+        showUiToast(`Model comparison failed: ${e.message}`, 'error');
     } finally {
         showSpinner(false);
     }
@@ -935,6 +1048,7 @@ async function runBacktest(symbol = "RELIANCE", capital = 500000, fee = 0.001, d
         }
     } catch (e) {
         console.error("Error in runBacktest:", e);
+        showUiToast(`Backtest simulation failed: ${e.message}`, 'error');
     } finally {
         showSpinner(false);
     }
@@ -1210,7 +1324,20 @@ function renderSentimentExperiment(benchmarkData) {
     if (!container || !benchmarkData || !benchmarkData.sentiment_experiment) return;
     const exp = benchmarkData.sentiment_experiment;
     const mo = exp.market_only;
-    const mn = exp.market_plus_news;
+    const mn = exp.market_plus_news || mo;
+
+    if (exp.status === 'no_historical_sentiment_corpus') {
+        container.innerHTML = `
+            <div class="card p-4 border-l-2 border-l-[#ff9800]">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-bold text-[#ff9800] font-mono uppercase">Historical News Sentiment Evaluation — Honest Disclosure</h4>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[#ff9800]/15 text-[#ff9800]">NO HISTORICAL CORPUS</span>
+                </div>
+                <p class="text-xs text-tvmuted leading-relaxed font-mono">${exp.verdict}</p>
+            </div>
+        `;
+        return;
+    }
 
     const metrics = ['directional_accuracy_%', 'total_return_%', 'win_rate_%', 'sharpe_ratio', 'max_drawdown_%', 'profit_factor'];
     const labels = ['Dir. Accuracy', 'Total Return', 'Win Rate', 'Sharpe Ratio', 'Max Drawdown', 'Profit Factor'];

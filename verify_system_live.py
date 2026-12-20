@@ -68,10 +68,10 @@ print(f"[OK] Technical Factors: RSI={pred['technical_indicators']['rsi_14']}, MA
 print("\n[6] Testing GET /api/model-comparison...")
 comp = get("/api/model-comparison?symbol=RELIANCE&train_ratio=0.8")
 assert "comparison_table" in comp, "comparison_table missing"
-assert len(comp['comparison_table']) == 4, f"Expected 4 models, got {len(comp['comparison_table'])}"
+assert len(comp['comparison_table']) == 7, f"Expected 7 models, got {len(comp['comparison_table'])}"
 assert "winner" in comp, "winner missing"
 assert "why_selected_model" in comp, "why_selected_model missing"
-print(f"[OK] 4 Models Evaluated: {[m['model_name'] for m in comp['comparison_table']]}")
+print(f"[OK] 7 Models Evaluated: {[m['model_name'] for m in comp['comparison_table']]}")
 print(f"[OK] Objective Winner: {comp['winner']['model_name']} (Composite Score: {comp['winner']['composite_score']})")
 print(f"[OK] Winner Headline: {comp['why_selected_model']['headline']}")
 print(f"[OK] Winner Rationale: {comp['why_selected_model']['summary']}")

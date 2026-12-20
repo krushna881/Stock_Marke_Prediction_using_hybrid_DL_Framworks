@@ -110,10 +110,15 @@
                     <span id="quick-nifty-price" class="font-mono font-semibold text-white text-xs">--</span>
                     <span id="quick-nifty-change" class="font-mono text-tvgreen text-[11px]">--</span>
                 </div>
-                <!-- Market Status Indicator -->
-                <div class="flex items-center gap-1.5 px-2 py-1 rounded bg-[#131722] border border-tvborder text-tvmuted text-[11px] font-mono hidden md:flex">
-                    <span class="w-1.5 h-1.5 rounded-full bg-tvgreen"></span>
-                    <span>NSE EOD Bhavcopy</span>
+                <!-- Paper Trading Safety Badge -->
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded bg-[#131722] border border-tvamber/40 text-tvamber text-[11px] font-mono hidden md:flex" title="Live broker execution is disabled; simulation & paper-trading only">
+                    <span class="w-1.5 h-1.5 rounded-full bg-tvamber"></span>
+                    <span>PAPER / SIMULATION ONLY</span>
+                </div>
+                <!-- Market Data Freshness Indicator -->
+                <div id="quick-freshness-badge" class="flex items-center gap-1.5 px-2 py-1 rounded bg-[#131722] border border-tvborder text-tvmuted text-[11px] font-mono hidden lg:flex">
+                    <span id="quick-freshness-dot" class="w-1.5 h-1.5 rounded-full bg-tvgreen"></span>
+                    <span id="quick-freshness-text">NSE EOD Bhavcopy</span>
                 </div>
                 <!-- Quantitative Research Dossier Button -->
                 <button id="btn-open-viva-modal" class="flex items-center gap-1.5 px-3 py-1 rounded bg-[#242936] hover:bg-[#2e3342] text-white border border-tvborder text-xs font-medium transition">

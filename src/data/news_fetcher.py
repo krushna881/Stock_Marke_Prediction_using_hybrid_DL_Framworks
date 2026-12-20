@@ -7,6 +7,7 @@ Caches results locally to avoid redundant network calls.
 import os
 import json
 import time
+import socket
 import hashlib
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -75,59 +76,60 @@ def fetch_news(symbol: str, days_back: int = 7, max_articles: int = 30) -> list:
     
     Uses cached data if available and fresh (< 4 hours old).
     Strict temporal ordering: only returns articles from the last `days_back` days.
+    Guaranteed non-blocking with 2.5s socket timeout and instant offline fallback.
     """
-    # Check cache first
-    if _is_cache_valid(symbol):
-        cached = _load_cache(symbol)
-        if cached:
-            return cached[:max_articles]
+    # 1. Check cache first
+    existing_cache = _load_cache(symbol)
+    if _is_cache_valid(symbol) and existing_cache:
+        return existing_cache[:max_articles]
     
     if feedparser is None:
-        # feedparser not installed — return simulated news for demo
-        return _generate_demo_news(symbol)
+        return existing_cache[:max_articles] if existing_cache else _generate_demo_news(symbol)
     
     articles = []
     keywords = STOCK_KEYWORDS.get(symbol, [symbol])
     cutoff_date = datetime.now() - timedelta(days=days_back)
     
     urls = _get_rss_urls(symbol)
+    old_timeout = socket.getdefaulttimeout()
     
-    for url in urls:
-        try:
-            feed = feedparser.parse(url)
-            for entry in feed.entries[:20]:
-                # Parse publication date
-                pub_date = None
-                if hasattr(entry, 'published_parsed') and entry.published_parsed:
-                    pub_date = datetime(*entry.published_parsed[:6])
-                elif hasattr(entry, 'updated_parsed') and entry.updated_parsed:
-                    pub_date = datetime(*entry.updated_parsed[:6])
-                else:
-                    pub_date = datetime.now()
-                
-                # Strict temporal filter — no future news
-                if pub_date < cutoff_date:
-                    continue
-                if pub_date > datetime.now():
-                    continue
-                
-                # Check relevance — title must contain at least one keyword
-                title = entry.get('title', '')
-                title_lower = title.lower()
-                relevant = any(kw.lower() in title_lower for kw in keywords)
-                
-                if relevant or len(articles) < 5:  # Always include some general market news
-                    source = entry.get('source', {}).get('title', 'Google News') if hasattr(entry, 'source') else 'News'
-                    articles.append({
-                        'title': title,
-                        'source': source if isinstance(source, str) else 'News',
-                        'published_date': pub_date.strftime('%Y-%m-%d %H:%M'),
-                        'url': entry.get('link', ''),
-                        'relevant': relevant
-                    })
-        except Exception as e:
-            print(f"[NewsFetcher] RSS feed error for {symbol}: {e}")
-            continue
+    try:
+        socket.setdefaulttimeout(2.5)  # Enforce strict 2.5s timeout on network operations
+        for url in urls:
+            try:
+                feed = feedparser.parse(url)
+                for entry in getattr(feed, 'entries', [])[:20]:
+                    # Parse publication date
+                    pub_date = None
+                    if hasattr(entry, 'published_parsed') and entry.published_parsed:
+                        pub_date = datetime(*entry.published_parsed[:6])
+                    elif hasattr(entry, 'updated_parsed') and entry.updated_parsed:
+                        pub_date = datetime(*entry.updated_parsed[:6])
+                    else:
+                        pub_date = datetime.now()
+                    
+                    # Strict temporal filter — no future news
+                    if pub_date < cutoff_date or pub_date > datetime.now():
+                        continue
+                    
+                    # Check relevance
+                    title = entry.get('title', '')
+                    title_lower = title.lower()
+                    relevant = any(kw.lower() in title_lower for kw in keywords)
+                    
+                    if relevant or len(articles) < 5:
+                        source = entry.get('source', {}).get('title', 'Google News') if hasattr(entry, 'source') else 'News'
+                        articles.append({
+                            'title': title,
+                            'source': source if isinstance(source, str) else 'News',
+                            'published_date': pub_date.strftime('%Y-%m-%d %H:%M'),
+                            'url': entry.get('link', ''),
+                            'relevant': relevant
+                        })
+            except Exception as e:
+                pass
+    finally:
+        socket.setdefaulttimeout(old_timeout)
     
     # Deduplicate by title
     seen = set()
@@ -140,16 +142,16 @@ def fetch_news(symbol: str, days_back: int = 7, max_articles: int = 30) -> list:
     
     # Sort by date descending (most recent first)
     unique_articles.sort(key=lambda x: x['published_date'], reverse=True)
-    unique_articles = unique_articles[:max_articles]
     
-    # If no articles fetched (network issues), use demo data
-    if not unique_articles:
-        unique_articles = _generate_demo_news(symbol)
-    
-    # Cache results
-    _save_cache(symbol, unique_articles)
-    
-    return unique_articles
+    if unique_articles:
+        _save_cache(symbol, unique_articles)
+        return unique_articles[:max_articles]
+    elif existing_cache:
+        return existing_cache[:max_articles]
+    else:
+        demo = _generate_demo_news(symbol)
+        _save_cache(symbol, demo)
+        return demo[:max_articles]
 
 def _generate_demo_news(symbol: str) -> list:
     """
