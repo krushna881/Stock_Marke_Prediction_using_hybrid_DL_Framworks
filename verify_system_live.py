@@ -1,4 +1,5 @@
 import urllib.request
+import urllib.parse
 import json
 
 base_url = "http://127.0.0.1:8000"

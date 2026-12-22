@@ -70,12 +70,15 @@ app = FastAPI(
     description="Research & Paper-Trading Quantitative Stock Analysis Platform (SIMULATION_ONLY)"
 )
 
+_allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000")
+_ALLOWED_ORIGINS = [o.strip() for o in _allowed_origins_env.split(",") if o.strip()]
+
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 AVAILABLE_SYMBOLS = ['RELIANCE', 'TCS', 'HDFCBANK', 'ITC', 'SUNPHARMA']
@@ -220,6 +223,7 @@ def get_overview():
     # Get top 3 recommendations from Hybrid AI
     recs = portfolio_engine.get_recommendations(strategy="Hybrid AI")
     top_signals = recs[:3] if recs else []
+    freshness = _FRESHNESS_CACHE or check_data_freshness(loader, ['RELIANCE', 'TCS', 'HDFCBANK', 'ITC', 'SUNPHARMA', '^NSEI'])
     
     return {
         'nifty_status': {
@@ -229,13 +233,20 @@ def get_overview():
             'regime': regime
         },
         'top_signals': top_signals,
+        'data_freshness': {
+            'is_stale': freshness.get('is_stale', True),
+            'latest_bar_date': freshness.get('latest_bar_date'),
+            'freshness_status': freshness.get('freshness_status'),
+            'warning': freshness.get('warning'),
+        },
+        'safety': get_safety_metadata(),
         'system_summary': {
             'total_stocks': len(AVAILABLE_SYMBOLS),
             'strategies': ['Momentum', 'Trend Following', 'Mean Reversion', 'Hybrid AI'],
-            'models_evaluated': ['LSTM', 'GRU', 'Transformer', 'CNN-LSTM', 'BiLSTM-Attention', 'Hybrid Deep Learning Model'],
-            'dataset_span': '2010 - 2025 (15+ Years Historical Cash Market Data)',
+            'models_evaluated': ['LSTM', 'GRU', 'Transformer', 'CNN-LSTM', 'LSTM+Transformer', 'GRU+Transformer', 'Multi-Input Hybrid'],
+            'dataset_span': f"2010 - {str(freshness.get('latest_bar_date') or '2025')[:4]} (NSE Historical Cash Market Data)",
             'benchmark_index': 'NIFTY 50 (^NSEI)',
-            'features': ['EOD Market Data', 'Quantitative Indicators', 'News Sentiment (FinText NLP)']
+            'features': ['EOD Market Data', 'Quantitative Indicators', 'News Sentiment (Point-in-Time RSS)']
         }
     }
 
@@ -478,11 +489,22 @@ def get_stock_prediction(req: StockPredictionRequest = Body(...)):
             'vol_ratio': round(float(last_row.get('Vol_Ratio', 1.0)), 2)
         }
         
+        last_bar_date = str(df_full.index[-1].date()) if hasattr(df_full.index[-1], 'date') else str(df_full.index[-1])
+        freshness = _FRESHNESS_CACHE or check_data_freshness(loader, [clean_sym])
+        is_stale_data = bool(freshness.get('is_stale', True))
+
         return {
             'symbol': clean_sym,
             'sector': get_sector(clean_sym),
             'price': metrics['price'],
-            'last_bar_date': str(df_full.index[-1].date()) if hasattr(df_full.index[-1], 'date') else str(df_full.index[-1]),
+            'last_bar_date': last_bar_date,
+            'prediction_scope': 'HISTORICAL_ARCHIVE_SIMULATION' if is_stale_data else 'LATEST_EOD_CLOSE',
+            'data_freshness': {
+                'is_stale': is_stale_data,
+                'latest_bar_date': last_bar_date,
+                'freshness_status': freshness.get('freshness_status'),
+                'warning': freshness.get('warning'),
+            },
             'prediction': pred_signal,
             'expected_return_%': ret_pct,
             'confidence_%': confidence,
@@ -504,6 +526,14 @@ def get_stock_prediction(req: StockPredictionRequest = Body(...)):
     except Exception as e:
         logger.exception("Error in get_stock_prediction for %s", req.symbol)
         return JSONResponse(status_code=500, content={'error': str(e)})
+
+@app.get("/api/stock-prediction")
+def get_stock_prediction_query(
+    symbol: str = Query(default="RELIANCE"),
+    model: str = Query(default="Multi-Input Hybrid"),
+):
+    """GET query convenience wrapper around /api/stock-prediction."""
+    return get_stock_prediction(StockPredictionRequest(symbol=symbol, model=model))
 
 @app.post("/api/backtest")
 def run_backtest(req: BacktestRequest = Body(...)):
@@ -647,6 +677,27 @@ def run_backtest(req: BacktestRequest = Body(...)):
     except Exception as e:
         logger.exception("Error in run_backtest for %s", req.symbol)
         return JSONResponse(status_code=500, content={'error': str(e)})
+
+@app.get("/api/backtest")
+def run_backtest_query(
+    symbol: str = Query(default="RELIANCE"),
+    initial_capital: float = Query(default=500000.0, gt=0.0),
+    transaction_cost_pct: float = Query(default=0.001, ge=0.0, le=0.05),
+    holding_days: int = Query(default=15, ge=1, le=90),
+    threshold: float = Query(default=0.50, ge=0.05, le=0.95),
+    train_ratio: float = Query(default=0.80, ge=0.50, le=0.90),
+):
+    """GET query convenience wrapper around /api/backtest."""
+    return run_backtest(
+        BacktestRequest(
+            symbol=symbol,
+            initial_capital=initial_capital,
+            transaction_cost_pct=transaction_cost_pct,
+            holding_days=holding_days,
+            threshold=threshold,
+            train_ratio=train_ratio,
+        )
+    )
 
 @app.get("/api/ablation-study")
 def get_ablation_study(symbol: str = Query(default="RELIANCE")):

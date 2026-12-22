@@ -660,7 +660,20 @@ async function runStockPrediction(symbol = "RELIANCE", model = "Hybrid Deep Lear
         const data = await res.json();
 
         document.getElementById('pred-live-price').textContent = formatINR(data.price);
-        document.getElementById('pred-live-sector').textContent = `Sector: ${data.sector}`;
+        const barDateStr = data.last_bar_date ? ` • Last Bar: ${data.last_bar_date}` : '';
+        document.getElementById('pred-live-sector').textContent = `Sector: ${data.sector}${barDateStr}`;
+
+        const freshBanner = document.getElementById('pred-freshness-banner');
+        const freshText = document.getElementById('pred-freshness-text');
+        if (freshBanner && freshText) {
+            const dfInfo = data.data_freshness || {};
+            if (dfInfo.is_stale) {
+                freshText.textContent = `ARCHIVE SIMULATION NOTICE: Dataset ends on ${data.last_bar_date || dfInfo.latest_bar_date}. This output evaluates the latest archived EOD close (${data.prediction_scope || 'HISTORICAL_ARCHIVE_SIMULATION'}) — not a live current-session quote.`;
+                freshBanner.classList.remove('hidden');
+            } else {
+                freshBanner.classList.add('hidden');
+            }
+        }
 
         const sigEl = document.getElementById('pred-live-signal');
         sigEl.textContent = data.prediction;

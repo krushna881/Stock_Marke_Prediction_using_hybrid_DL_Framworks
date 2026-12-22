@@ -77,5 +77,8 @@ def run_tests():
 
     print("\n=== ALL INTEGRATION TESTS COMPLETED SUCCESSFULLY! ===")
 
+def test_fast_integration():
+    run_tests()
+
 if __name__ == "__main__":
     run_tests()

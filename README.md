@@ -181,11 +181,44 @@ python run_server.py
 ```
 Open your browser at `http://127.0.0.1:8000` to access the quantitative research platform.
 
-### 5. (Optional) Precompute Model Checkpoints & Benchmark Caches
-The project includes pre-trained model weights (`data/models/`) and persistent benchmark caches (`data/benchmark_cache/`) for instant sub-100ms inference out of the box. To re-train or precompute from scratch:
+### 5. Refresh NSE EOD Market Data (Optional)
+Local CSV histories span `2010-01-05` to `2025-12-30`. To incrementally append newer NSE Bhavcopy sessions and refresh checkpoints:
 ```bash
+python download_universe.py --refresh-core
 python scripts/precompute_models.py
 ```
+When local data is behind today's date, `GET /api/health` and the dashboard automatically surface `STALE_EOD_ARCHIVE` and label forecasts as `HISTORICAL_ARCHIVE_SIMULATION`.
+
+### 6. Automated Test Verification
+```bash
+python tests/test_leakage.py
+python tests/test_portfolio.py
+python tests/test_api_endpoints.py
+python tests/test_fast_integration.py
+python tests/test_comprehensive_audit.py
+# Or using pytest (after pip install -r requirements.txt):
+pytest tests/
+```
+
+---
+
+## Cloud Deployment (Docker & Render / Railway)
+
+> **PAPER / SIMULATION ONLY — NOT FINANCIAL ADVICE**: QuantDesk is hard-locked to `EXECUTION_MODE = "SIMULATION_ONLY"` (`ALLOW_LIVE_TRADING = False` in `src/safety.py`). Automated real-money order execution is permanently disabled (`POST /api/execute-order` returns HTTP `403`).
+
+### Docker (Linux CPU Runtime)
+```bash
+docker build -t stockpred-quantdesk .
+docker run -p 8000:8000 -e PORT=8000 stockpred-quantdesk
+# Healthcheck endpoint: GET http://127.0.0.1:8000/api/health
+```
+
+### Render / Railway (`Procfile`)
+The included `Procfile` starts Uvicorn cleanly on `${PORT}`:
+```text
+web: uvicorn src.dashboard.api:app --host 0.0.0.0 --port ${PORT:-8000}
+```
+Set `ALLOWED_ORIGINS` (comma-separated URLs) in your cloud environment variables for strict production CORS configuration.
 
 ---
 
