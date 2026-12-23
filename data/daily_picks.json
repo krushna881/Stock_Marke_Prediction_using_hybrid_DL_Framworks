@@ -1,5 +1,317 @@
 [
   {
+    "date": "2026-12-22",
+    "timestamp": "2026-12-22T12:25:12.693111",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "SUNPHARMA",
+        "price": 2160.0,
+        "prediction": "BUY",
+        "expected_return_%": 8.4,
+        "reliability_score": 66.0,
+        "confidence_%": 81,
+        "sentiment_score": 0.045
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 868.45,
+        "prediction": "BUY",
+        "expected_return_%": 3.8,
+        "reliability_score": 60.7,
+        "confidence_%": 82,
+        "sentiment_score": 0.147
+      },
+      {
+        "symbol": "ITC",
+        "price": 301.0,
+        "prediction": "HOLD",
+        "expected_return_%": 0.1,
+        "reliability_score": 50.1,
+        "confidence_%": 53,
+        "sentiment_score": 0.092
+      },
+      {
+        "symbol": "TCS",
+        "price": 2513.7,
+        "prediction": "HOLD",
+        "expected_return_%": 1.2,
+        "reliability_score": 49.6,
+        "confidence_%": 52,
+        "sentiment_score": 0.053
+      },
+      {
+        "symbol": "RELIANCE",
+        "price": 1235.5,
+        "prediction": "HOLD",
+        "expected_return_%": -2.1,
+        "reliability_score": 45.1,
+        "confidence_%": 53,
+        "sentiment_score": 0.074
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "timestamp": "2026-12-20T09:46:41.415272",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 1.8,
+        "reliability_score": 67.6,
+        "confidence_%": 81,
+        "sentiment_score": 0.015
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 4.0,
+        "reliability_score": 58.5,
+        "confidence_%": 81,
+        "sentiment_score": 0.047
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 57.9,
+        "confidence_%": 53,
+        "sentiment_score": 0.075
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 51.7,
+        "confidence_%": 53,
+        "sentiment_score": 0.088
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 47.6,
+        "confidence_%": 52,
+        "sentiment_score": 0.024
+      }
+    ]
+  },
+  {
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T14:10:49.238748",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 1.9,
+        "reliability_score": 69.1,
+        "confidence_%": 85,
+        "sentiment_score": 0.077
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 4.0,
+        "reliability_score": 58.5,
+        "confidence_%": 81,
+        "sentiment_score": 0.045
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 57.9,
+        "confidence_%": 53,
+        "sentiment_score": 0.08
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 51.6,
+        "confidence_%": 53,
+        "sentiment_score": 0.067
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 47.9,
+        "confidence_%": 52,
+        "sentiment_score": 0.063
+      }
+    ]
+  },
+  {
+    "date": "2026-10-03",
+    "timestamp": "2026-10-03T14:03:58.716074",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 1.8,
+        "reliability_score": 67.7,
+        "confidence_%": 81,
+        "sentiment_score": 0.022
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 4.0,
+        "reliability_score": 59.7,
+        "confidence_%": 85,
+        "sentiment_score": 0.066
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 57.3,
+        "confidence_%": 52,
+        "sentiment_score": 0.026
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 51.2,
+        "confidence_%": 52,
+        "sentiment_score": 0.047
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 47.8,
+        "confidence_%": 52,
+        "sentiment_score": 0.044
+      }
+    ]
+  },
+  {
+    "date": "2026-10-02",
+    "timestamp": "2026-10-02T22:14:10.372383",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 1.8,
+        "reliability_score": 67.7,
+        "confidence_%": 81,
+        "sentiment_score": 0.021
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 4.0,
+        "reliability_score": 59.7,
+        "confidence_%": 85,
+        "sentiment_score": 0.073
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 57.3,
+        "confidence_%": 52,
+        "sentiment_score": 0.029
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 51.3,
+        "confidence_%": 52,
+        "sentiment_score": 0.061
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 47.8,
+        "confidence_%": 52,
+        "sentiment_score": 0.044
+      }
+    ]
+  },
+  {
+    "date": "2026-09-19",
+    "timestamp": "2026-09-19T14:14:52.943144",
+    "model": "Adaptive Hybrid Framework",
+    "picks": [
+      {
+        "symbol": "RELIANCE",
+        "price": 1532.71,
+        "prediction": "BUY",
+        "expected_return_%": 1.9,
+        "reliability_score": 67.9,
+        "confidence_%": 81,
+        "sentiment_score": 0.045
+      },
+      {
+        "symbol": "TCS",
+        "price": 3129.02,
+        "prediction": "BUY",
+        "expected_return_%": 4.0,
+        "reliability_score": 58.5,
+        "confidence_%": 81,
+        "sentiment_score": 0.041
+      },
+      {
+        "symbol": "HDFCBANK",
+        "price": 974.78,
+        "prediction": "HOLD",
+        "expected_return_%": -0.3,
+        "reliability_score": 58.1,
+        "confidence_%": 53,
+        "sentiment_score": 0.106
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "price": 1704.63,
+        "prediction": "HOLD",
+        "expected_return_%": -1.2,
+        "reliability_score": 52.1,
+        "confidence_%": 53,
+        "sentiment_score": 0.133
+      },
+      {
+        "symbol": "ITC",
+        "price": 381.97,
+        "prediction": "HOLD",
+        "expected_return_%": -0.2,
+        "reliability_score": 48.6,
+        "confidence_%": 53,
+        "sentiment_score": 0.12
+      }
+    ]
+  },
+  {
     "date": "2026-09-08",
     "timestamp": "2026-09-08T15:12:08.802998",
     "model": "Adaptive Hybrid Framework",
